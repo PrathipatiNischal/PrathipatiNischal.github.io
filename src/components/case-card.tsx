@@ -61,7 +61,7 @@ export function CaseCard({ c, large = false, className }: { c: CaseStudy; large?
         </button>
         <span className="t-label pointer-events-none absolute left-3 top-3 z-10 rounded-[3px] bg-film/90 px-2 py-1 text-ink backdrop-blur-sm">{c.scope}</span>
         {c.photo?.credit && (
-          <span className="t-label pointer-events-none absolute bottom-3 right-3 z-10 rounded-[3px] bg-film/85 px-2 py-1 text-[0.72rem] text-graphite backdrop-blur-sm">
+          <span className="t-label pointer-events-none absolute left-3 top-11 z-10 rounded-[3px] bg-film/85 px-2 py-0.5 text-[0.72rem] text-graphite backdrop-blur-sm">
             Representative photo
           </span>
         )}
