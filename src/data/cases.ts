@@ -26,11 +26,37 @@ export type CaseStudy = {
   tools: string[];
   featured?: boolean;
   // Real images from the project, served from public/media as <name>-800.webp and <name>-1600.webp.
-  photo?: { src: string; alt: string };
+  photo?: Photo;
   gallery?: Figure[];
 };
 
 export type Figure = { src: string; alt: string; caption: string };
+
+// A photo is either the project's own (src under public/media) or a representative stock
+// photo from Wikimedia Commons (urls + credit). Stock photos are always labelled as such.
+export type Photo = {
+  src?: string;
+  urls?: { w800: string; w1600: string };
+  alt: string;
+  credit?: { author: string; license: string; licenseUrl?: string; page: string };
+};
+
+const commons = (path: string, file: string, alt: string, author: string, license: string, licenseUrl: string, maxW = 1920): Photo => {
+  const thumb = (w: number) => {
+    const name = path.split("/").pop()!;
+    const tif = name.endsWith(".tif");
+    return `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${tif ? "lossy-page1-" : ""}${w}px-${name}${tif ? ".jpg" : ""}`;
+  };
+  return {
+    urls: {
+      w800: thumb(960),
+      // Wikimedia serves no thumbnail wider than the original, so small originals use the file itself.
+      w1600: maxW >= 1920 ? thumb(1920) : maxW === 1280 ? thumb(1280) : `https://upload.wikimedia.org/wikipedia/commons/${path}`,
+    },
+    alt,
+    credit: { author, license, licenseUrl: licenseUrl || undefined, page: `https://commons.wikimedia.org/wiki/File:${file}` },
+  };
+};
 
 // Body text for each case lives in public/articles/<slug>/<slug>.md
 export const cases: CaseStudy[] = [
@@ -50,6 +76,8 @@ export const cases: CaseStudy[] = [
     cover: "DETONATION",
     tools: ["OpenFOAM", "Ó Conaire H₂–O₂ mechanism", "NASA CEA"],
     featured: true,
+
+    photo: commons("6/60/NASA_RDE.jpg", "NASA_RDE.jpg", "A rotating detonation rocket engine on a NASA test stand", "NASA", "Public domain", ""),
   },
   {
     slug: "ev-traction-motor",
@@ -67,6 +95,8 @@ export const cases: CaseStudy[] = [
     cover: "STATOR",
     tools: ["SolidWorks", "CATIA V5", "ANSYS thermal FEA", "GD&T", "DFA"],
     featured: true,
+
+    photo: commons("f/f5/Motor_laminations_by_Zureks.jpg", "Motor_laminations_by_Zureks.jpg", "Stamped electric-motor stator and rotor laminations", "Zureks", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0", 1508),
   },
   {
     slug: "vibration-mount",
@@ -84,6 +114,8 @@ export const cases: CaseStudy[] = [
     cover: "MOUNT",
     tools: ["ANSYS Mechanical", "Mooney–Rivlin hyperelastic model", "Hydraulic rig data"],
     featured: true,
+
+    photo: commons("2/2d/Caterpillar_engine_%282450810728%29.jpg", "Caterpillar_engine_(2450810728).jpg", "A Caterpillar diesel engine", "Ruth Hartnup", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"),
   },
   {
     slug: "msc-suspension",
@@ -106,6 +138,8 @@ export const cases: CaseStudy[] = [
       { src: "media/msc-suspension/seat-response", alt: "Plots of passenger-seat acceleration and displacement, active against passive", caption: "Passenger-seat acceleration (top) and displacement (bottom): active suspension in blue, passive in red." },
       { src: "media/msc-suspension/stiffness-table", alt: "Table of maximum and RMS acceleration and displacement at three spring stiffnesses", caption: "Results at three spring stiffnesses. At nominal stiffness, RMS seat acceleration falls from 0.5878 to 0.4658 and peak displacement from 0.0059 to 0.0037." },
     ],
+
+    photo: commons("9/9f/20180630_Tesla_Model_S_70D_2015_midnight_blue_left_front.jpg", "20180630_Tesla_Model_S_70D_2015_midnight_blue_left_front.jpg", "A Tesla Model S, the car whose published data parameterised the model", "Granada", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
   },
   {
     slug: "f1-aero",
@@ -148,6 +182,8 @@ export const cases: CaseStudy[] = [
     cover: "HYDRAULIC",
     tools: ["Siemens NX", "BS 8888", "ASME Y14.5", "Digital Mock-Up", "FEA"],
     featured: true,
+
+    photo: commons("0/05/JCB_3CX_backhoe_loader.jpg", "JCB_3CX_backhoe_loader.jpg", "A JCB 3CX backhoe loader at work", "Andrey Butko", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"),
   },
   {
     slug: "topology-bracket",
@@ -164,6 +200,8 @@ export const cases: CaseStudy[] = [
     disciplines: ["fea", "design"],
     cover: "BRACKET",
     tools: ["ANSYS Mechanical", "Fusion 360"],
+
+    photo: commons("c/c9/Topology_Optimization_with_filtereing.tif", "Topology_Optimization_with_filtereing.tif", "A topology-optimised beam layout", "Meenakshsundaram", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0", 1280),
   },
   {
     slug: "tolerance-stack",
@@ -180,6 +218,8 @@ export const cases: CaseStudy[] = [
     disciplines: ["design"],
     cover: "STACK",
     tools: ["Creo Parametric", "Excel", "ASME Y14.5"],
+
+    photo: commons("a/ac/GaugeBlockMetricSet.jpg", "GaugeBlockMetricSet.jpg", "A metric gauge-block set", "Glenn McKechnie", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"),
   },
   {
     slug: "moulded-housing",
@@ -196,6 +236,8 @@ export const cases: CaseStudy[] = [
     disciplines: ["design"],
     cover: "HOUSING",
     tools: ["SolidWorks", "SolidWorks Plastics"],
+
+    photo: commons("8/87/Injection_Molding_Machine_with_a_robot_arm.jpg", "Injection_Molding_Machine_with_a_robot_arm.jpg", "An injection-moulding machine with a robot arm", "The robotic engineer1", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
   },
   {
     slug: "autonomous-pod",
@@ -212,6 +254,8 @@ export const cases: CaseStudy[] = [
     disciplines: ["fea", "vehicle"],
     cover: "LADDER",
     tools: ["CAD", "ANSYS Explicit Dynamics"],
+
+    photo: commons("5/53/Velodyne_Lidar_Autonomous_Shuttle.jpg", "Velodyne_Lidar_Autonomous_Shuttle.jpg", "An autonomous passenger shuttle", "Velodyne Lidar Inc.", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
   },
   {
     slug: "student-teams",
@@ -228,6 +272,8 @@ export const cases: CaseStudy[] = [
     disciplines: ["cfd", "fea", "vehicle"],
     cover: "ECOCAR",
     tools: ["CATIA", "SolidWorks", "Fusion 360", "ANSYS", "MATLAB"],
+
+    photo: commons("f/f6/Prototype_TIM_UPS_INSA_Shell_Eco_Marathon_2018.jpg", "Prototype_TIM_UPS_INSA_Shell_Eco_Marathon_2018.jpg", "A Shell Eco-marathon prototype from another team (TIM UPS INSA, 2018), not the Team Eco Titans car", "LucaZ21", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
   },
 ];
 

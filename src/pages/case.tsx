@@ -7,7 +7,7 @@ import { EvidenceTag } from "@/components/evidence";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
 import { Markdown } from "@/components/markdown";
-import { Picture } from "@/components/picture";
+import { Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { caseBySlug, cases, disciplines } from "@/data/cases";
 import { results } from "@/data/content";
@@ -105,9 +105,11 @@ export default function CasePage() {
           {c.photo ? (
             <figure className="m-0">
               <div className="sheet overflow-hidden" style={{ viewTransitionName: `cover-${c.slug}` }}>
-                <Picture src={c.photo.src} alt={c.photo.alt} eager sizes="(min-width: 1024px) 60vw, 100vw" className="aspect-[16/10] w-full object-cover" />
+                <Picture src={c.photo.src} urls={c.photo.urls} alt={c.photo.alt} eager sizes="(min-width: 1024px) 60vw, 100vw" className="aspect-[16/10] w-full object-cover" />
               </div>
-              <figcaption className="mt-3 text-sm text-graphite">{c.photo.alt}, from the project presentation.</figcaption>
+              <figcaption className="mt-3 text-sm text-graphite">
+                <PhotoCredit photo={c.photo} />
+              </figcaption>
             </figure>
           ) : (
             <div className="sheet grid place-items-center p-6 sm:p-10" style={{ viewTransitionName: `cover-${c.slug}` }}>
@@ -137,6 +139,12 @@ export default function CasePage() {
             </div>
           </dl>
         </div>
+
+        {c.photo?.credit && (
+          <figure className="sheet mt-6 grid place-items-center p-6 sm:p-10">
+            <Schematic id={c.cover} className="w-full max-w-[44rem]" />
+          </figure>
+        )}
 
         {rs.length > 0 && (
           <section aria-label="Key results" className="mt-10">

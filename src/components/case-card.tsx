@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 import { EvidenceMark, EvidenceTag } from "@/components/evidence";
 import { CloseIcon, ExpandIcon } from "@/components/icons";
-import { Picture } from "@/components/picture";
+import { Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { disciplines, type CaseStudy } from "@/data/cases";
 import { results } from "@/data/content";
@@ -26,6 +26,7 @@ export function CaseCard({ c, large = false, className }: { c: CaseStudy; large?
             <div className={cn("overflow-hidden", large ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[4/3]")} style={{ viewTransitionName: `cover-${c.slug}` }}>
               <Picture
                 src={c.photo.src}
+                urls={c.photo.urls}
                 alt=""
                 sizes={large ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 480px) 50vw, 100vw"}
                 className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
@@ -59,6 +60,11 @@ export function CaseCard({ c, large = false, className }: { c: CaseStudy; large?
           <span className="hidden sm:inline">Quick view</span>
         </button>
         <span className="t-label pointer-events-none absolute left-3 top-3 z-10 rounded-[3px] bg-film/90 px-2 py-1 text-ink backdrop-blur-sm">{c.scope}</span>
+        {c.photo?.credit && (
+          <span className="t-label pointer-events-none absolute bottom-3 right-3 z-10 rounded-[3px] bg-film/85 px-2 py-1 text-[0.72rem] text-graphite backdrop-blur-sm">
+            Representative photo
+          </span>
+        )}
       </div>
       <div className="mt-3.5 flex flex-col gap-1">
         <p className="t-label">
@@ -91,9 +97,12 @@ export function QuickView({ c, open, onOpenChange }: { c: CaseStudy; open: boole
           </div>
           <div className="flex-1 overflow-y-auto px-5 pb-8 pt-5">
             {c.photo ? (
+              <>
               <div className="sheet overflow-hidden">
-                <Picture src={c.photo.src} alt={c.photo.alt} sizes="34rem" className="aspect-video w-full object-cover" />
+                <Picture src={c.photo.src} urls={c.photo.urls} alt={c.photo.alt} sizes="34rem" className="aspect-video w-full object-cover" />
               </div>
+              <PhotoCredit photo={c.photo} className="mt-2 text-[0.8rem] leading-snug text-graphite" />
+              </>
             ) : (
               <div className="sheet p-5">
                 <Schematic id={c.cover} caption={false} />
