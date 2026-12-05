@@ -9,7 +9,7 @@ It was a two-person project. I did the CAD and the CFD; my teammate prepared the
 - Modelled a conceptual car to the 2022 FIA regulations in CATIA and SolidWorks.
 - Ran steady-state RANS simulations with a k–ω turbulence model at 50 m/s (Reynolds number about 12 × 10⁶).
 - Used ANSYS CFX for the underbody Venturi tunnels and ANSYS Fluent for the wings and sidepods, with OpenFOAM as a cross-check.
-- Before trusting the numbers, ran a three-mesh grid-convergence study from 10.8 to 18.1 million elements.
+- Before trusting the numbers, ran a three-mesh grid-convergence study from 10.6 to 18.1 million elements.
 - Proposed a 1.8° rake angle, revised wing angles of attack, and modified sidepods, diffuser and endplates, refining the design from each set of results.
 
 | Setting | Value |
@@ -17,7 +17,7 @@ It was a two-person project. I did the CAD and the CFD; my teammate prepared the
 | Model | Steady-state RANS, k–ω turbulence model |
 | Free-stream speed | 50 m/s, Re ≈ 12 × 10⁶ |
 | Solvers | ANSYS CFX (underbody), ANSYS Fluent (wings, sidepods), OpenFOAM (cross-check) |
-| Meshes | Three levels, 10.8 to 18.1 million elements |
+| Meshes | Three levels: 10.6, 13.8 and 18.1 million elements |
 
 ## Results
 

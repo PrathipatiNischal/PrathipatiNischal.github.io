@@ -118,7 +118,7 @@ export const results: Result[] = [
   },
   {
     figure: "1.1%",
-    what: "Grid Convergence Index on downforce from a three-mesh study (10.8 to 18.1 million elements) on a 2022-regulation F1 concept.",
+    what: "Grid Convergence Index on downforce from a three-mesh study (10.6 to 18.1 million elements) on a 2022-regulation F1 concept.",
     where: "BTech course project",
     scope: "Academic",
     evidence: "sim",

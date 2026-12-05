@@ -25,7 +25,12 @@ export type CaseStudy = {
   cover: string;
   tools: string[];
   featured?: boolean;
+  // Real images from the project, served from public/media as <name>-800.webp and <name>-1600.webp.
+  photo?: { src: string; alt: string };
+  gallery?: Figure[];
 };
+
+export type Figure = { src: string; alt: string; caption: string };
 
 // Body text for each case lives in public/articles/<slug>/<slug>.md
 export const cases: CaseStudy[] = [
@@ -96,6 +101,11 @@ export const cases: CaseStudy[] = [
     cover: "QUARTER",
     tools: ["MATLAB", "Simulink", "Simscape", "Python", "ANSYS", "Fusion 360"],
     featured: true,
+    gallery: [
+      { src: "media/msc-suspension/simulink-model", alt: "Simulink block diagram of the quarter-car model with PID controller", caption: "The three-mass quarter-car model in Simulink, with the PID controller driving the active actuator." },
+      { src: "media/msc-suspension/seat-response", alt: "Plots of passenger-seat acceleration and displacement, active against passive", caption: "Passenger-seat acceleration (top) and displacement (bottom): active suspension in blue, passive in red." },
+      { src: "media/msc-suspension/stiffness-table", alt: "Table of maximum and RMS acceleration and displacement at three spring stiffnesses", caption: "Results at three spring stiffnesses. At nominal stiffness, RMS seat acceleration falls from 0.5878 to 0.4658 and peak displacement from 0.0059 to 0.0037." },
+    ],
   },
   {
     slug: "f1-aero",
@@ -113,6 +123,14 @@ export const cases: CaseStudy[] = [
     cover: "F1",
     tools: ["CATIA", "SolidWorks", "ANSYS CFX", "ANSYS Fluent", "OpenFOAM"],
     featured: true,
+    photo: { src: "media/f1-aero/concept-side", alt: "Render of the 2022-regulation F1 concept car, side view" },
+    gallery: [
+      { src: "media/f1-aero/velocity-plane", alt: "Velocity contour on a horizontal plane through the car", caption: "Velocity on a horizontal plane, ANSYS CFX. The wake behind the rear wheels and rear wing shows as the slow blue region." },
+      { src: "media/f1-aero/total-pressure", alt: "Total-pressure contour on a vertical plane along the car", caption: "Total pressure on the centre plane, ANSYS CFX, showing the pressure loss in the wake." },
+      { src: "media/f1-aero/concept-top", alt: "Render of the concept car from above", caption: "The concept from above: revised front wing, sidepods and air-box." },
+      { src: "media/f1-aero/concept-rear", alt: "Render of the concept car from behind, showing the diffuser", caption: "Rear view: redesigned diffuser channels and diffuser exit." },
+      { src: "media/f1-aero/residuals", alt: "Plot of solver residuals falling over the run", caption: "Residuals of the CFX run for velocity, pressure, k and ω." },
+    ],
   },
   {
     slug: "hydraulic-packaging",

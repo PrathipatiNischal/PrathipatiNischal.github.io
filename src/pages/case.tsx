@@ -5,7 +5,9 @@ import { CaseCard } from "@/components/case-card";
 import { DetonationChart, SuspensionChart } from "@/components/charts";
 import { EvidenceTag } from "@/components/evidence";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
+import { Gallery } from "@/components/gallery";
 import { Markdown } from "@/components/markdown";
+import { Picture } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { caseBySlug, cases, disciplines } from "@/data/cases";
 import { results } from "@/data/content";
@@ -100,9 +102,18 @@ export default function CasePage() {
         <p className="t-lead mt-5">{c.summary}</p>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-          <div className="sheet grid place-items-center p-6 sm:p-10" style={{ viewTransitionName: `cover-${c.slug}` }}>
-            <Schematic id={c.cover} className="w-full max-w-[44rem]" />
-          </div>
+          {c.photo ? (
+            <figure className="m-0">
+              <div className="sheet overflow-hidden" style={{ viewTransitionName: `cover-${c.slug}` }}>
+                <Picture src={c.photo.src} alt={c.photo.alt} eager sizes="(min-width: 1024px) 60vw, 100vw" className="aspect-[16/10] w-full object-cover" />
+              </div>
+              <figcaption className="mt-3 text-sm text-graphite">{c.photo.alt}, from the project presentation.</figcaption>
+            </figure>
+          ) : (
+            <div className="sheet grid place-items-center p-6 sm:p-10" style={{ viewTransitionName: `cover-${c.slug}` }}>
+              <Schematic id={c.cover} className="w-full max-w-[44rem]" />
+            </div>
+          )}
           <dl className="grid content-start border-t border-ink text-[0.97rem]">
             {[
               ["Where", c.org],
@@ -158,6 +169,8 @@ export default function CasePage() {
             </ul>
           </section>
         )}
+
+        {c.gallery && c.gallery.length > 0 && <Gallery figures={c.gallery} title={c.short} />}
 
         <div id="case-body" className="mt-14 grid gap-10 lg:grid-cols-[13rem_1fr] lg:gap-16">
           <aside className="hidden lg:block">

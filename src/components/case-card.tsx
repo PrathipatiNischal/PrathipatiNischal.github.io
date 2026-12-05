@@ -4,6 +4,7 @@ import { Link } from "react-router";
 
 import { EvidenceMark, EvidenceTag } from "@/components/evidence";
 import { CloseIcon, ExpandIcon } from "@/components/icons";
+import { Picture } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { disciplines, type CaseStudy } from "@/data/cases";
 import { results } from "@/data/content";
@@ -21,12 +22,23 @@ export function CaseCard({ c, large = false, className }: { c: CaseStudy; large?
           aria-label={c.title}
           tabIndex={-1}
         >
-          <div
-            className={cn("grid place-items-center p-[7%]", large ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[4/3]")}
-            style={{ viewTransitionName: `cover-${c.slug}` }}
-          >
-            <Schematic id={c.cover} quiet className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.025]" />
-          </div>
+          {c.photo ? (
+            <div className={cn("overflow-hidden", large ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[4/3]")} style={{ viewTransitionName: `cover-${c.slug}` }}>
+              <Picture
+                src={c.photo.src}
+                alt=""
+                sizes={large ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 480px) 50vw, 100vw"}
+                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+          ) : (
+            <div
+              className={cn("grid place-items-center p-[7%]", large ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[4/3]")}
+              style={{ viewTransitionName: `cover-${c.slug}` }}
+            >
+              <Schematic id={c.cover} quiet className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.025]" />
+            </div>
+          )}
           <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
             <span className="rounded-[3px] bg-film/90 px-2.5 py-1.5 backdrop-blur-sm">
               <span className={cn("t-figure block text-redline", large ? "text-[2rem]" : "text-[1.45rem]")}>{c.headline.figure}</span>
@@ -78,9 +90,15 @@ export function QuickView({ c, open, onOpenChange }: { c: CaseStudy; open: boole
             </Dialog.Close>
           </div>
           <div className="flex-1 overflow-y-auto px-5 pb-8 pt-5">
-            <div className="sheet p-5">
-              <Schematic id={c.cover} caption={false} />
-            </div>
+            {c.photo ? (
+              <div className="sheet overflow-hidden">
+                <Picture src={c.photo.src} alt={c.photo.alt} sizes="34rem" className="aspect-video w-full object-cover" />
+              </div>
+            ) : (
+              <div className="sheet p-5">
+                <Schematic id={c.cover} caption={false} />
+              </div>
+            )}
             <p className="t-label mt-5">
               {c.org}, {c.period}
             </p>
