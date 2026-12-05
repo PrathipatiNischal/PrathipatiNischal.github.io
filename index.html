@@ -3,34 +3,55 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nischal Prathipati | Mechanical design engineer</title>
-    <meta name="description" content="Mechanical design engineer: product design, GD&amp;T, FEA and DFM. Industrial experience at JCB, Caterpillar and Pitti Engineering; MSc Automotive Engineering, University of Leeds." />
+    <title>Nischal Prathipati, mechanical engineer</title>
+    <meta name="description" content="%SITE_DESCRIPTION%" />
     <meta name="author" content="Nischal Prathipati" />
-    <meta name="theme-color" content="#0e6b5c" />
+    <meta name="theme-color" content="#e9edf0" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href="https://nicholascallum22.github.io/" />
+    <link rel="canonical" href="%SITE_URL%" />
     <meta property="og:type" content="profile" />
-    <meta property="og:title" content="Nischal Prathipati | Mechanical design engineer" />
-    <meta property="og:description" content="Design, analysis checked against test, and drawings a supplier can build. Every result labelled with its evidence." />
-    <meta property="og:url" content="https://nicholascallum22.github.io/" />
-    <meta property="og:image" content="https://nicholascallum22.github.io/og.png" />
+    <meta property="og:site_name" content="Nischal Prathipati" />
+    <meta property="og:title" content="Nischal Prathipati, mechanical engineer" />
+    <meta property="og:description" content="%SITE_DESCRIPTION%" />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:image" content="%SITE_URL%og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       (function () {
-        try {
-          var t = localStorage.getItem("np-theme");
-          var dark = t === "dark" || ((!t || t === "system") && window.matchMedia("(prefers-color-scheme: dark)").matches);
-          document.documentElement.classList.add(dark ? "dark" : "light");
-        } catch (e) {}
+        var t = null;
+        try { t = localStorage.getItem("np-theme"); } catch (e) {}
+        if (t !== "drafting" && t !== "blueprint") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "blueprint" : "drafting";
+        }
+        document.documentElement.dataset.theme = t;
       })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Nischal Prathipati",
+        "jobTitle": "Mechanical engineer",
+        "url": "%SITE_URL%",
+        "email": "mailto:prathipati.nischal@proton.me",
+        "address": { "@type": "PostalAddress", "addressLocality": "Hyderabad", "addressCountry": "IN" },
+        "alumniOf": [
+          { "@type": "CollegeOrUniversity", "name": "University of Leeds" },
+          { "@type": "CollegeOrUniversity", "name": "Vellore Institute of Technology" }
+        ],
+        "sameAs": ["https://www.linkedin.com/in/nischalprathipati", "https://github.com/NicholasCallum22"]
+      }
     </script>
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <p style="font-family: system-ui, sans-serif; padding: 2rem">
-        Nischal Prathipati, mechanical design engineer. This site needs JavaScript. Email
-        prathipati.nischal@proton.me or see linkedin.com/in/nischalprathipati.
+      <p style="font-family: system-ui, sans-serif; padding: 2rem; max-width: 40rem">
+        Nischal Prathipati, mechanical engineer working across CFD, non-linear FEA and design for manufacture.
+        This site needs JavaScript. Email prathipati.nischal@proton.me or see linkedin.com/in/nischalprathipati.
       </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

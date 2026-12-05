@@ -43,14 +43,18 @@ if (process.env.GITHUB_REPOSITORY) {
 }
 
 if (site.repoUrl) {
-  const repoName =
-    site.repoUrl
-      .replace(/\.git$/, "")
-      .split("/")
-      .pop() || "";
+  const parts = site.repoUrl.replace(/\.git$/, "").split("/");
+  const repoName = parts.pop() || "";
+  const owner = parts.pop() || "";
 
   site.repoName = repoName;
-  site.base = repoName.endsWith(".github.io") ? "/" : `/${repoName}/`;
+  site.owner = owner;
+  // GitHub serves a repository from "/" only when it is named exactly
+  // <owner>.github.io. Any other name (including Nischal_Prathipati.github.io)
+  // is a project site served from /<repo>/.
+  const isUserSite = repoName.toLowerCase() === `${owner.toLowerCase()}.github.io`;
+  site.base = isUserSite ? "/" : `/${repoName}/`;
+  site.siteUrl = `https://${owner.toLowerCase()}.github.io${site.base}`;
 } else {
   console.warn(
     "⚠️ No repoUrl found in site.yaml. Skipping repoName/base generation.",

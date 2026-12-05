@@ -1,36 +1,33 @@
-import { HashRouter as Router, Routes, Route } from "react-router";
+import { createBrowserRouter, RouterProvider } from "react-router";
 
 import Layout from "@/layout";
-import { loadLazy } from "@/lib/loadComponent";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ScrollToTop } from "@/hooks/scroll-to-top";
-import { useGlobalMeta } from "./hooks/use-global-meta";
+import { ThemeProvider } from "@/lib/theme";
 
-const HomePage = loadLazy(() => import("@/pages/home"));
-const ExperiencePage = loadLazy(() => import("@/pages/experience"));
-const WorkPage = loadLazy(() => import("@/pages/work"));
-const CasePage = loadLazy(() => import("@/pages/work/page"));
-const ResearchPage = loadLazy(() => import("@/pages/research"));
-const NotFoundPage = loadLazy(() => import("@/pages/notfound"));
+const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
+
+const router = createBrowserRouter(
+  [
+    {
+      path: "/",
+      Component: Layout,
+      children: [
+        { index: true, lazy: page(() => import("@/pages/home")) },
+        { path: "work", lazy: page(() => import("@/pages/work")) },
+        { path: "work/:slug", lazy: page(() => import("@/pages/case")) },
+        { path: "experience", lazy: page(() => import("@/pages/experience")) },
+        { path: "research", lazy: page(() => import("@/pages/research")) },
+        { path: "about", lazy: page(() => import("@/pages/about")) },
+        { path: "*", lazy: page(() => import("@/pages/not-found")) },
+      ],
+    },
+  ],
+  { basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/" },
+);
 
 export default function App() {
-  useGlobalMeta();
-
   return (
-    <ThemeProvider defaultTheme="system" storageKey="np-theme">
-      <Router>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="experience" element={<ExperiencePage />} />
-            <Route path="work" element={<WorkPage />} />
-            <Route path="work/:slug" element={<CasePage />} />
-            <Route path="research" element={<ResearchPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </Router>
+    <ThemeProvider>
+      <RouterProvider router={router} />
     </ThemeProvider>
   );
 }

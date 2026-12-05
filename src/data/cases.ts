@@ -1,168 +1,215 @@
 import type { Evidence, Scope } from "@/data/content";
 
+export type Discipline = "cfd" | "fea" | "design" | "vehicle" | "motors";
+
+export const disciplines: Record<Discipline, { label: string; short: string }> = {
+  cfd: { label: "CFD and aerodynamics", short: "CFD" },
+  fea: { label: "FEA and structures", short: "FEA" },
+  design: { label: "Design and DFM", short: "Design" },
+  vehicle: { label: "Vehicle dynamics and chassis", short: "Vehicle" },
+  motors: { label: "EV motors and powertrain", short: "Powertrain" },
+};
+
 export type CaseStudy = {
   slug: string;
   title: string;
+  short: string;
   scope: Scope;
   org: string;
   period: string;
+  sort: number; // yyyymm of the start, for newest-first sorting
   summary: string;
+  headline: { figure: string; label: string; evidence: Evidence };
   evidence: Evidence[];
+  disciplines: Discipline[];
   cover: string;
   tools: string[];
-  claims: string;
   featured?: boolean;
 };
 
 // Body text for each case lives in public/articles/<slug>/<slug>.md
 export const cases: CaseStudy[] = [
   {
+    slug: "detonation-cfd",
+    title: "Validating a hydrogen–air detonation model in OpenFOAM",
+    short: "Detonation CFD validation",
+    scope: "Independent",
+    org: "Independent project",
+    period: "Feb 2026 – present",
+    sort: 202602,
+    summary:
+      "A transient compressible reacting-flow solver run on a planar shock tube in 1D and 2D. Simulated Chapman–Jouguet velocity within 2.85% and pressure within 4.43% of NASA CEA and Caltech reference values.",
+    headline: { figure: "2.85%", label: "CJ velocity deviation", evidence: "sim" },
+    evidence: ["sim"],
+    disciplines: ["cfd"],
+    cover: "DETONATION",
+    tools: ["OpenFOAM", "Ó Conaire H₂–O₂ mechanism", "NASA CEA"],
+    featured: true,
+  },
+  {
     slug: "ev-traction-motor",
     title: "Sealing, mass and noise on a liquid-cooled EV traction motor",
+    short: "EV traction motor",
     scope: "Industry",
     org: "Pitti Engineering",
     period: "Oct 2023 – Jun 2024",
+    sort: 202310,
     summary:
-      "Coolant-jacket hold-test failures cut from 22% to 4% in pre-series testing, a calculated 9% gain in power density, and 9 dB less NVH.",
+      "Coolant-jacket hold-test failures cut from 22% to 4% in pre-series testing, a calculated 9% gain in power density, a reported 15% cut in lamination stamping waste and 9 dB less NVH.",
+    headline: { figure: "22% → 4%", label: "Hold-test failures", evidence: "test" },
     evidence: ["test", "calc", "work"],
+    disciplines: ["motors", "design", "fea"],
     cover: "STATOR",
     tools: ["SolidWorks", "CATIA V5", "ANSYS thermal FEA", "GD&T", "DFA"],
-    claims: "PIT-11, PIT-12, PIT-01, PIT-06, PIT-07, PIT-09",
     featured: true,
   },
   {
     slug: "vibration-mount",
     title: "Fatigue failures in a powertrain mount, and a model that matches the rig",
+    short: "Powertrain mount correlation",
     scope: "Industry",
     org: "Caterpillar",
     period: "Oct 2024 – Sep 2025",
+    sort: 202410,
     summary:
-      "A reinforced isolation design reported to extend mount life by 25%, and a non-linear ANSYS model brought within 6% of rig measurements.",
+      "A reinforced isolation design reported to extend mount life by 25%, and a non-linear ANSYS model brought from about 19% under-prediction to within 6% of rig measurements.",
+    headline: { figure: "Within 6%", label: "Model against rig", evidence: "test" },
     evidence: ["test", "work"],
+    disciplines: ["fea", "motors"],
     cover: "MOUNT",
-    tools: ["ANSYS Mechanical", "Mooney-Rivlin hyperelastic model", "Hydraulic test rig data"],
-    claims: "CAT-02, CAT-07",
+    tools: ["ANSYS Mechanical", "Mooney–Rivlin hyperelastic model", "Hydraulic rig data"],
+    featured: true,
+  },
+  {
+    slug: "msc-suspension",
+    title: "MSc dissertation: active suspension for EV ride and stability",
+    short: "MSc suspension dissertation",
+    scope: "Academic",
+    org: "University of Leeds",
+    period: "2022 – 2023",
+    sort: 202209,
+    summary:
+      "A three-mass quarter-car model with a PID-controlled active actuator and Pacejka tyre forces. Against a passive suspension: a simulated 21% lower seat RMS acceleration, 37% lower peak seat displacement and a 15% better stability index.",
+    headline: { figure: "−21%", label: "Seat RMS acceleration", evidence: "sim" },
+    evidence: ["sim"],
+    disciplines: ["vehicle"],
+    cover: "QUARTER",
+    tools: ["MATLAB", "Simulink", "Simscape", "Python", "ANSYS", "Fusion 360"],
+    featured: true,
+  },
+  {
+    slug: "f1-aero",
+    title: "Ground-effect aerodynamics of a 2022-regulation F1 concept",
+    short: "F1 aerodynamics",
+    scope: "Academic",
+    org: "VIT, BTech course project",
+    period: "Oct 2020 – Feb 2021",
+    sort: 202010,
+    summary:
+      "Steady RANS CFD in ANSYS CFX and Fluent with an OpenFOAM cross-check, a three-mesh grid-convergence study (GCI 1.1% on downforce), and a simulated 12% downforce gain with 6% less drag.",
+    headline: { figure: "+12%", label: "Downforce", evidence: "sim" },
+    evidence: ["sim"],
+    disciplines: ["cfd", "vehicle"],
+    cover: "F1",
+    tools: ["CATIA", "SolidWorks", "ANSYS CFX", "ANSYS Fluent", "OpenFOAM"],
     featured: true,
   },
   {
     slug: "hydraulic-packaging",
     title: "Hydraulic and drivetrain packaging that clears the pilot build",
+    short: "Hydraulic packaging",
     scope: "Industry",
     org: "JCB",
     period: "Nov 2025 – Jan 2026",
+    sort: 202511,
     summary:
-      "Digital Mock-Up reviews that avoided approximately US$15,000 of rework, 40+ drawings behind a reported 14% drop in supplier errors, and an 11% lighter bracket.",
+      "Digital Mock-Up reviews that avoided approximately US$15,000 of rework, 40+ drawings behind a reported 14% drop in supplier dimensional errors, and an 11% lighter bracket.",
+    headline: { figure: "14%", label: "Fewer supplier errors", evidence: "work" },
     evidence: ["work", "calc", "sim"],
+    disciplines: ["design", "fea"],
     cover: "HYDRAULIC",
     tools: ["Siemens NX", "BS 8888", "ASME Y14.5", "Digital Mock-Up", "FEA"],
-    claims: "JCB-01, JCB-02, JCB-04, JCB-06, JCB-07, JCB-08, JCB-09",
     featured: true,
   },
   {
     slug: "topology-bracket",
     title: "A topology-optimised bracket rebuilt as machinable CAD",
+    short: "Topology-optimised bracket",
     scope: "Independent",
     org: "Independent project",
     period: "Feb 2026 – present",
+    sort: 202602,
     summary:
       "29% lighter (1.45 kg per unit) at a 2.15 factor of safety, then rebuilt as parametric B-Rep geometry with a 16% higher first natural frequency. All simulated.",
+    headline: { figure: "−29%", label: "Bracket mass", evidence: "sim" },
     evidence: ["sim"],
+    disciplines: ["fea", "design"],
     cover: "BRACKET",
     tools: ["ANSYS Mechanical", "Fusion 360"],
-    claims: "TOPO-01, TOPO-02",
-    featured: true,
   },
   {
     slug: "tolerance-stack",
     title: "Finding a binding risk in a seven-part tolerance stack",
+    short: "Tolerance stack-up",
     scope: "Independent",
     org: "Independent project",
     period: "Feb 2026 – present",
+    sort: 202602,
     summary:
       "A calculated 0.38 mm axial binding risk found with worst-case and RSS stack-up, then resolved to a calculated 0.15 mm minimum clearance at 85 °C.",
+    headline: { figure: "0.38 mm", label: "Binding risk found", evidence: "calc" },
     evidence: ["calc"],
+    disciplines: ["design"],
     cover: "STACK",
     tools: ["Creo Parametric", "Excel", "ASME Y14.5"],
-    claims: "TOL-01, TOL-02, TOL-03",
   },
   {
     slug: "moulded-housing",
     title: "A glass-filled nylon housing designed for a straight-pull mould",
+    short: "Moulded housing DFM",
     scope: "Independent",
     org: "Independent project",
     period: "Feb 2026 – present",
+    sort: 202602,
     summary:
       "Three undercut and thin-wall problems removed so a multi-slide tool became a straight-pull 2-plate mould, for an estimated 20% lower tooling cost.",
+    headline: { figure: "~20%", label: "Lower tooling cost", evidence: "calc" },
     evidence: ["calc"],
+    disciplines: ["design"],
     cover: "HOUSING",
     tools: ["SolidWorks", "SolidWorks Plastics"],
-    claims: "MLD-01, MLD-02",
-  },
-  {
-    slug: "detonation-cfd",
-    title: "Validating a hydrogen-air detonation model in OpenFOAM",
-    scope: "Independent",
-    org: "Independent project",
-    period: "Feb 2026 – present",
-    summary:
-      "Simulated Chapman-Jouguet velocity within 2.85% and pressure within 4.43% of NASA CEA and Caltech reference values, in 1D and 2D.",
-    evidence: ["sim"],
-    cover: "DETONATION",
-    tools: ["OpenFOAM"],
-    claims: "CFD-01",
-    featured: true,
-  },
-  {
-    slug: "msc-suspension",
-    title: "MSc dissertation: suspension optimisation for EV stability",
-    scope: "Academic",
-    org: "University of Leeds",
-    period: "2022 – 2023",
-    summary:
-      "Multi-body suspension models in MATLAB, Simulink and Simscape, virtual vehicle-dynamics tests, and a simulated 15% improvement in stability.",
-    evidence: ["sim"],
-    cover: "QUARTER",
-    tools: ["MATLAB", "Simulink", "Simscape", "ANSYS", "CAD"],
-    claims: "TH-01 to TH-07",
   },
   {
     slug: "autonomous-pod",
     title: "Chassis for a ten-person autonomous pod",
+    short: "Autonomous pod chassis",
     scope: "Academic",
     org: "University of Leeds, MSc group project",
     period: "2022 – 2023",
+    sort: 202210,
     summary:
       "A 3000 mm × 2000 mm ladder-frame chassis, frontal impact simulations at 40 and 70 km/h, and the chassis integrated with the powertrain, battery, steering and sensor subsystems.",
+    headline: { figure: "70 km/h", label: "Frontal impact case", evidence: "sim" },
     evidence: ["sim"],
+    disciplines: ["fea", "vehicle"],
     cover: "LADDER",
     tools: ["CAD", "ANSYS Explicit Dynamics"],
-    claims: "CAV-01 to CAV-06",
-  },
-  {
-    slug: "f1-aero",
-    title: "Aerodynamics of a 2022-regulation F1 concept",
-    scope: "Academic",
-    org: "VIT, BTech project",
-    period: "BTech, 2018 – 2022",
-    summary:
-      "CFD in ANSYS Fluent and OpenFOAM showing a simulated 12% downforce increase and 6% drag reduction from rake, wing and sidepod changes.",
-    evidence: ["sim"],
-    cover: "F1",
-    tools: ["CATIA", "SolidWorks", "ANSYS Fluent", "OpenFOAM"],
-    claims: "F1-01 to F1-05",
   },
   {
     slug: "student-teams",
     title: "Shell Eco-marathon student team: Team Eco Titans",
+    short: "Team Eco Titans",
     scope: "Academic",
     org: "Team Eco Titans, VIT",
     period: "Oct 2019 – Feb 2022",
+    sort: 201910,
     summary:
       "Low-drag bodywork with a reported 15% drag reduction, a chassis with a reported 10.5–12% weight saving, and powertrain brackets with a simulated 24% mass saving.",
+    headline: { figure: "−15%", label: "Aerodynamic drag", evidence: "work" },
     evidence: ["work", "sim"],
+    disciplines: ["cfd", "fea", "vehicle"],
     cover: "ECOCAR",
     tools: ["CATIA", "SolidWorks", "Fusion 360", "ANSYS", "MATLAB"],
-    claims: "CEL-01 to CEL-07, ECO-01, ECO-02",
   },
 ];
 
@@ -171,3 +218,5 @@ export const scopeNote: Record<Scope, string> = {
   Independent: "Self-directed projects since February 2026, on my own geometry.",
   Academic: "University coursework, dissertation and student-team work.",
 };
+
+export const caseBySlug = (slug: string) => cases.find((c) => c.slug === slug);

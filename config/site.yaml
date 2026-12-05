@@ -1,6 +1,8 @@
-# Site settings. repoUrl decides the base path: a <user>.github.io repository is served from "/".
+# Site settings. repoUrl decides the base path: only a repository named exactly
+# <owner>.github.io is served from "/". During a GitHub Actions build the real
+# repository name replaces repoUrl automatically.
 site:
   name: "Nischal Prathipati"
   repoUrl: "https://github.com/NicholasCallum22/NicholasCallum22.github.io"
-  description: "Mechanical design engineer: product design, GD&T, FEA and DFM, with industrial experience at JCB, Caterpillar and Pitti Engineering."
+  description: "Mechanical engineer working across CFD, non-linear FEA and design for manufacture. MSc Automotive Engineering (Leeds); industrial experience at JCB, Caterpillar and Pitti Engineering."
   author: "Nischal Prathipati"

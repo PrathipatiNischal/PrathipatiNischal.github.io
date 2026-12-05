@@ -1,26 +1,41 @@
-# nicholascallum22.github.io: source
+# Portfolio of Nischal Prathipati: source
 
-Source for the portfolio of Nischal Prathipati, mechanical design engineer. Live at <https://nicholascallum22.github.io>.
+Source for the portfolio of Nischal Prathipati, mechanical engineer (CFD, non-linear FEA and design for manufacture).
 
 ## How it works
 
 - This `source` branch holds the code and content. GitHub Actions builds it on every push.
-- The built site goes to the `main` branch, which GitHub Pages serves.
+- The built site goes to the `main` branch, which GitHub Pages serves. Each build also goes to `preview`, and the log to `ci-log`.
+- The base path is worked out from the repository name. A repository named exactly `<user>.github.io` is served from `/`; any other name is served from `/<repository>/`.
 
 ## Editing content
 
 | What | Where |
 | --- | --- |
-| Profile, results, experience, skills, education, research | `src/data/content.ts` |
-| Case-study list (titles, summaries, evidence types) | `src/data/cases.ts` |
-| Case-study text | `public/articles/<slug>/<slug>.md` |
-| CV download | `public/cv/Nischal_Prathipati_CV.pdf` |
-| Colours and type | `src/styles/index.css` |
+| Profile, status, results, roles, skills, education, research | `src/data/content.ts` |
+| Case-study list: titles, summaries, headline figures, disciplines | `src/data/cases.ts` |
+| Case-study text | `src/articles/<slug>.md` |
+| Engineering illustrations | `src/data/illustrations.ts` |
+| CVs | `public/cv/` |
+| Colours, type and the schematic line styles | `src/styles/index.css` |
 
-Every figure must trace to a claim in the master CV fact file and keep its qualifier (reported, simulated, calculated, estimated, approximately).
+Every figure must trace to a claim in the master CV fact file and keep its qualifier: tested, reported, simulated, calculated, estimated or approximately. Each result also carries an evidence type, shown on the site as a drawing-style marker.
 
-Edit a file on GitHub in this branch and commit: the site rebuilds and deploys in about two minutes.
+## Running it locally
+
+```bash
+npm install
+npm run dev      # development server
+npm run build    # type-check, build, then write per-route pages, 404.html, sitemap.xml and robots.txt
+```
+
+## Design
+
+- Two themes: drafting film (light) and blueprint (dark), following the visitor's system setting until they choose.
+- One typeface, Archivo, used across its width axis.
+- The home page hero is a live potential-flow field computed in the browser; the cylinder can be dragged or moved with the arrow keys. With reduced motion it draws static streamlines.
+- Clean URLs with a page per route, a search palette (Ctrl K or ⌘K, or `/`), filterable work with shareable URLs, and a quick view for each case study.
 
 ## Credits
 
-Built on [Showlit](https://github.com/pm25/showlit) by pm25, used under the MIT licence (see `LICENSE-SHOWLIT.txt`). Typeface: Bricolage Grotesque (SIL Open Font Licence) via Fontsource.
+Started from [Showlit](https://github.com/pm25/showlit) by pm25, used under the MIT licence (see `LICENSE-SHOWLIT.txt`). Typeface: Archivo (SIL Open Font Licence) via Fontsource.
