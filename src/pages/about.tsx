@@ -54,7 +54,7 @@ export default function About() {
             <dt className="t-label pt-0.5">GitHub</dt>
             <dd>
               <a className="link" href={profile.github} target="_blank" rel="noopener noreferrer">
-                NicholasCallum22
+                PrathipatiNischal
               </a>
             </dd>
             <dt className="t-label pt-0.5">Based in</dt>
