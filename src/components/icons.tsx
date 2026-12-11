@@ -63,3 +63,54 @@ export const BlueprintIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M3 8h14M7 4v12M11 11h3M11 13.5h4" />
   </svg>
 );
+
+// Dock icons, drawn in the same line weight.
+export const HomeIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M3 9.2 10 3.5l7 5.7" />
+    <path d="M5 8v8.5h10V8" />
+    <path d="M8.5 16.5v-4.5h3v4.5" />
+  </svg>
+);
+export const WorkIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="3" y="5.5" width="11" height="11" rx="1" />
+    <path d="M6 3.5h11v11" />
+    <path d="M5.5 13 8 10l2 2 2.5-3.5" />
+  </svg>
+);
+export const ExperienceIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="2.5" y="6" width="15" height="10.5" rx="1.5" />
+    <path d="M7 6V4.2c0-.4.3-.7.7-.7h4.6c.4 0 .7.3.7.7V6" />
+    <path d="M2.5 10.5h15" />
+  </svg>
+);
+export const ResearchIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="10" cy="10" r="2.6" />
+    <path d="M2.5 6.5c3 0 4.5 1.2 5.2 2.2M2.5 13.5c3 0 4.5-1.2 5.2-2.2M17.5 6.5c-3 0-4.5 1.2-5.2 2.2M17.5 13.5c-3 0-4.5-1.2-5.2-2.2M2.5 10h4.9M12.6 10h4.9" />
+  </svg>
+);
+export const AboutIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="10" cy="7" r="3.2" />
+    <path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5" />
+  </svg>
+);
+export const MinimiseIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M4 10h12" />
+  </svg>
+);
+export const MaximiseIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M12 3h5v5M8 17H3v-5" />
+  </svg>
+);
+export const WindowIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="2.5" y="3.5" width="15" height="13" rx="1.5" />
+    <path d="M2.5 7h15M5 5.25h.01M7 5.25h.01" />
+  </svg>
+);
