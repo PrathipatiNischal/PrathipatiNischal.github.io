@@ -37,7 +37,7 @@ export const profile = {
   location: "Hyderabad, India",
   email: "prathipati.nischal@proton.me",
   linkedin: "https://www.linkedin.com/in/nischalprathipati",
-  github: "https://github.com/NicholasCallum22",
+  github: "https://github.com/PrathipatiNischal",
   cvAcademic: "cv/Nischal_Prathipati_Academic_CV.pdf",
   cvIndustry: "cv/Nischal_Prathipati_CV.pdf",
   intro:

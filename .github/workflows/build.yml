@@ -42,7 +42,7 @@ jobs:
           cd /tmp/site
           git init -q -b preview
           git add .
-          git -c user.name="Nischal Prathipati" -c user.email="217755606+NicholasCallum22@users.noreply.github.com" commit -q -m "Preview build of ${GITHUB_SHA::7}"
+          git -c user.name="Nischal Prathipati" -c user.email="217755606+PrathipatiNischal@users.noreply.github.com" commit -q -m "Preview build of ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" preview
 
       - name: Deploy to the live site
@@ -58,7 +58,7 @@ jobs:
             if git diff --cached --quiet; then
               echo "Nothing to deploy"
             else
-              git -c user.name="Nischal Prathipati" -c user.email="217755606+NicholasCallum22@users.noreply.github.com" commit -q -m "Deploy ${GITHUB_SHA::7}"
+              git -c user.name="Nischal Prathipati" -c user.email="217755606+PrathipatiNischal@users.noreply.github.com" commit -q -m "Deploy ${GITHUB_SHA::7}"
               git push -q origin HEAD:main
               echo "Deployed ${GITHUB_SHA::7}"
             fi
@@ -74,5 +74,5 @@ jobs:
           cd /tmp/log
           git init -q -b ci-log
           git add .
-          git -c user.name="Nischal Prathipati" -c user.email="217755606+NicholasCallum22@users.noreply.github.com" commit -q -m "Build log for ${GITHUB_SHA::7}"
+          git -c user.name="Nischal Prathipati" -c user.email="217755606+PrathipatiNischal@users.noreply.github.com" commit -q -m "Build log for ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-log
