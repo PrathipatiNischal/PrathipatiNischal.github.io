@@ -11,13 +11,13 @@ function text(node: ReactNode): string {
   return "";
 }
 
-export function Markdown({ source }: { source: string }) {
+export function Markdown({ source, idPrefix = "" }: { source: string; idPrefix?: string }) {
   return (
     <div className="prose-case">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          h2: ({ children }) => <h2 id={slugify(text(children))}>{children}</h2>,
+          h2: ({ children }) => <h2 id={idPrefix + slugify(text(children))}>{children}</h2>,
           table: ({ children }) => (
             <div className="table-wrap">
               <table>{children}</table>

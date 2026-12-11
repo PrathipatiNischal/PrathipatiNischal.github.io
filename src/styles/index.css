@@ -46,6 +46,18 @@
   --shadow: 0 1px 2px rgb(11 22 38 / 0.05), 0 12px 32px -12px rgb(11 22 38 / 0.18);
   --flow-line: rgb(11 22 38 / 0.5);
   --header-h: 4rem;
+  /* Glass: frosted film over the drawing grid. */
+  --glass-bg: rgb(255 255 255 / 0.56);
+  --glass-bg-strong: rgb(255 255 255 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --glass-edge: rgb(11 22 38 / 0.09);
+  --glass-sheen: linear-gradient(150deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.08) 38%, transparent 60%);
+  --glass-hi: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  --glass-shadow: 0 1px 1px rgb(11 22 38 / 0.05), 0 22px 44px -22px rgb(11 22 38 / 0.32);
+  --glass-blur: blur(22px) saturate(185%);
+  --blob-a: rgb(45 91 234 / 0.1);
+  --blob-b: rgb(232 80 29 / 0.07);
+  --dock-h: 4.25rem;
   color-scheme: light;
 }
 
@@ -66,6 +78,15 @@
   --glow: rgb(126 164 255 / 0.12);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -14px rgb(0 0 0 / 0.6);
   --flow-line: rgb(232 238 247 / 0.55);
+  --glass-bg: rgb(21 36 61 / 0.55);
+  --glass-bg-strong: rgb(18 32 55 / 0.82);
+  --glass-border: rgb(126 164 255 / 0.2);
+  --glass-edge: rgb(0 0 0 / 0.4);
+  --glass-sheen: linear-gradient(150deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.02) 40%, transparent 62%);
+  --glass-hi: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(126 164 255 / 0.06);
+  --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 26px 52px -22px rgb(0 0 0 / 0.75);
+  --blob-a: rgb(126 164 255 / 0.14);
+  --blob-b: rgb(255 122 69 / 0.08);
   color-scheme: dark;
 }
 
@@ -86,10 +107,12 @@
     background-color: var(--film);
     background-image:
       radial-gradient(60rem 40rem at 85% -10%, var(--glow), transparent 70%),
+      radial-gradient(34rem 26rem at 8% 38%, var(--blob-a), transparent 70%),
+      radial-gradient(30rem 24rem at 92% 78%, var(--blob-b), transparent 70%),
       linear-gradient(var(--grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 100% 100%, 24px 24px, 24px 24px;
-    background-attachment: fixed, scroll, scroll;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    background-attachment: fixed, fixed, fixed, scroll, scroll;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
@@ -198,6 +221,46 @@
     background: var(--sheet);
     border: 1px solid var(--rule);
     border-radius: 6px;
+  }
+
+  /* Glass: a frosted surface with a lit top edge and a soft sheen. Falls back to a plain sheet
+     where backdrop blur is missing or the visitor asks for less transparency. */
+  .glass {
+    background-color: var(--glass-bg);
+    background-image: var(--glass-sheen);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-hi), var(--glass-shadow);
+  }
+  .glass-strong {
+    background-color: var(--glass-bg-strong);
+  }
+  .glass-bar {
+    background-color: var(--glass-bg);
+    background-image: var(--glass-sheen);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 -1px 0 var(--glass-edge);
+  }
+  /* A widget: the rounded glass tile used on the home page. */
+  .widget {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+  }
+  .widget::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.18), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+  }
+  .widget:hover::after {
+    opacity: 1;
   }
 
   .chip {
@@ -578,6 +641,211 @@ html.theme-vt::view-transition-new(root) {
 ::view-transition-group(*) {
   animation-duration: 0.36s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Glass fallbacks ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-bar { background-color: var(--sheet); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-bar {
+    background-color: var(--sheet);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Dock ---------- */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  z-index: 46;
+  transform: translateX(-50%);
+  transition: transform 0.5s var(--ease), opacity 0.3s var(--ease);
+}
+.dock[data-hidden="true"] {
+  transform: translate(-50%, calc(100% + 1.5rem));
+  opacity: 0;
+}
+.dock-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  padding: 0.45rem;
+  border-radius: 1.6rem;
+}
+.dock-item {
+  --s: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.dock-tile {
+  display: grid;
+  place-items: center;
+  width: calc(2.75rem * var(--s));
+  height: calc(2.75rem * var(--s));
+  border-radius: calc(0.85rem * var(--s));
+  color: var(--ink);
+  background: color-mix(in srgb, var(--sheet) 72%, transparent);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-hi), 0 6px 14px -8px rgb(11 22 38 / 0.35);
+  transition: width 0.18s var(--ease), height 0.18s var(--ease), border-radius 0.18s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.dock-tile svg {
+  width: calc(1.3rem * var(--s));
+  height: calc(1.3rem * var(--s));
+  transition: width 0.18s var(--ease), height 0.18s var(--ease);
+}
+.dock-item:hover .dock-tile,
+.dock-item:focus-visible .dock-tile {
+  color: var(--datum);
+}
+.dock-item[aria-current="page"] .dock-tile {
+  color: var(--datum);
+  background: color-mix(in srgb, var(--datum) 14%, var(--sheet));
+}
+.dock-item:active .dock-tile {
+  filter: brightness(0.92);
+}
+.dock-dot {
+  width: 4px;
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: transparent;
+}
+.dock-item[aria-current="page"] .dock-dot,
+.dock-item[data-open="true"] .dock-dot {
+  background: var(--ink);
+}
+.dock-tip {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  translate: -50% 0.25rem;
+  white-space: nowrap;
+  padding: 0.3rem 0.65rem;
+  border-radius: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-stretch: 92%;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, translate 0.2s var(--ease);
+}
+.dock-item:hover .dock-tip,
+.dock-item:focus-visible .dock-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+.dock-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 0.35rem 0.15rem;
+  background: var(--rule-strong);
+  opacity: 0.6;
+}
+:focus-visible.dock-item {
+  outline: none;
+}
+.dock-item:focus-visible .dock-tile {
+  outline: 2px solid var(--datum);
+  outline-offset: 2px;
+}
+
+/* ---------- Case windows ---------- */
+.win-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+.win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 26rem;
+  min-height: 18rem;
+}
+.win[data-focused="false"] {
+  filter: saturate(0.85);
+}
+.win[data-focused="false"] .win-bar {
+  opacity: 0.8;
+}
+.win-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  padding-inline: 0.85rem;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  border-bottom: 1px solid var(--glass-edge);
+}
+.win-bar:active {
+  cursor: grabbing;
+}
+.win-btn {
+  display: grid;
+  place-items: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  color: transparent;
+  transition: color 0.15s ease, filter 0.15s ease;
+}
+.win-btn svg {
+  width: 0.6rem;
+  height: 0.6rem;
+  stroke-width: 2.4;
+}
+.win-bar:hover .win-btn,
+.win-btn:focus-visible {
+  color: rgb(0 0 0 / 0.6);
+}
+.win-btn:active {
+  filter: brightness(0.85);
+}
+.win-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--sheet) 88%, transparent);
+}
+.win-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, var(--rule-strong) 50%, var(--rule-strong) 58%, transparent 58%, transparent 70%, var(--rule-strong) 70%, var(--rule-strong) 78%, transparent 78%);
+}
+@keyframes win-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.win-in {
+  animation: win-in 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
