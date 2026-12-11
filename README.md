@@ -17,12 +17,11 @@ Source for the portfolio of Nischal Prathipati, mechanical engineer (CFD, non-li
 | Case-study text | `src/articles/<slug>.md` |
 | Engineering illustrations | `src/data/illustrations.ts` |
 | CVs | `public/cv/` |
-| Downloadable documents, such as the rebuilt MSc dissertation | `public/docs/` |
 | Colours, type and the schematic line styles | `src/styles/index.css` |
 
 Every figure must trace to a claim in the master CV fact file and keep its qualifier: tested, reported, simulated, calculated, estimated or approximately. Each result also carries an evidence type, shown on the site as a drawing-style marker.
 
-The MSc case study shows two versions: the 2026 Python rebuild (current figures, traced to the rebuilt dissertation in `public/docs/`) and the original 2023 study, kept unchanged on the same page. The site source as it stood before the rebuild is preserved on the `msc-2023-original` branch.
+The MSc case study shows two versions: the 2026 Python rebuild (current figures, traced to the rebuilt dissertation, which is kept offline) and the original 2023 study, kept unchanged on the same page. The site source as it stood before the rebuild is preserved on the `msc-2023-original` branch.
 
 ## Running it locally
 
