@@ -8,7 +8,6 @@ I submitted the dissertation in August 2023 with a model built in MATLAB, Simuli
 
 This page shows the 2026 rebuild first and then the original study, unchanged.
 
-- [Read the rebuilt dissertation (PDF, 143 pages, with the full Python source)](/docs/Nischal_Prathipati_MSc_Dissertation_2026.pdf)
 - [The 2023 version of this page, kept on GitHub](https://github.com/PrathipatiNischal/PrathipatiNischal.github.io/blob/msc-2023-original/src/articles/msc-suspension.md)
 
 ## 2026 rebuild: what I did
