@@ -22,7 +22,7 @@ Source for the portfolio of Nischal Prathipati, mechanical engineer (CFD, non-li
 
 Every figure must trace to a claim in the master CV fact file and keep its qualifier: tested, reported, simulated, calculated, estimated or approximately. Each result also carries an evidence type, shown on the site as a drawing-style marker.
 
-The MSc case study shows two versions: the 2026 Python rebuild (current figures, traced to the rebuilt dissertation in `public/docs/`) and the original 2023 study, kept unchanged on the same page. The page as it stood before the rebuild is preserved at the `msc-2023-original` tag.
+The MSc case study shows two versions: the 2026 Python rebuild (current figures, traced to the rebuilt dissertation in `public/docs/`) and the original 2023 study, kept unchanged on the same page. The site source as it stood before the rebuild is preserved on the `msc-2023-original` branch.
 
 ## Running it locally
 
