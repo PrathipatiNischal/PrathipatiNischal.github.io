@@ -52,7 +52,8 @@ jobs:
           {
             git clone -q --depth 1 --branch main "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" /tmp/live
             cd /tmp/live
-            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            # Keep earlier hashed scripts so a browser still holding the previous version can load its pages.
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name assets -exec rm -rf {} +
             (cd /tmp/site && tar --exclude=.git -cf - .) | tar -xf -
             git add -A
             if git diff --cached --quiet; then

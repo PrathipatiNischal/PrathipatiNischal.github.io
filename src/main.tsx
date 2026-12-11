@@ -10,6 +10,15 @@ if (window.location.hash.startsWith("#/")) {
   window.history.replaceState(null, "", base + window.location.hash.slice(1));
 }
 
+// Drop the cache-busting parameter added after a stale-build reload (see route-error.tsx).
+{
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("v")) {
+    url.searchParams.delete("v");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
