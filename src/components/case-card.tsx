@@ -1,11 +1,12 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { EvidenceMark, EvidenceTag } from "@/components/evidence";
 import { CloseIcon, ExpandIcon } from "@/components/icons";
 import { Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
+import { useWindows } from "@/components/windows";
 import { disciplines, type CaseStudy } from "@/data/cases";
 import { results } from "@/data/content";
 import { tiltHandlers } from "@/lib/motion";
@@ -13,19 +14,30 @@ import { cn } from "@/lib/utils";
 
 export function CaseCard({ c, large = false, className, index = 0 }: { c: CaseStudy; large?: boolean; className?: string; index?: number }) {
   const [quick, setQuick] = useState(false);
+  const { canWindow, openCase } = useWindows();
+  const media = useRef<HTMLDivElement>(null);
+  // On a wide screen with a mouse, a plain click opens the case in a window; modified clicks still navigate.
+  const openWindow = (e: React.MouseEvent) => {
+    if (!canWindow || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const t = e.currentTarget as HTMLElement;
+    // Return focus to the title link when the window closes (the cover link is not in the tab order).
+    openCase(c.slug, media.current, t.tabIndex === -1 ? t.closest("article")?.querySelector<HTMLElement>("h3 a") : t);
+  };
   return (
     <article
       className={cn("card group relative flex flex-col", className)}
       data-reveal
       style={{ ["--i" as string]: index % 6, viewTransitionName: `card-${c.slug}` }}
     >
-      <div className="card-media relative overflow-hidden rounded-[6px] border border-rule bg-sheet" {...tiltHandlers()}>
+      <div ref={media} className="card-media relative overflow-hidden rounded-[6px] border border-rule bg-sheet" {...tiltHandlers()}>
         <Link
           to={`/work/${c.slug}`}
           viewTransition
           className="block overflow-hidden"
           aria-label={c.title}
           tabIndex={-1}
+          onClick={openWindow}
         >
           {c.photo ? (
             <div className={cn("overflow-hidden", large ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[4/3]")} style={{ viewTransitionName: `cover-${c.slug}` }}>
@@ -46,7 +58,7 @@ export function CaseCard({ c, large = false, className, index = 0 }: { c: CaseSt
             </div>
           )}
           <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
-            <span className="card-badge rounded-[4px] bg-film/90 px-2.5 py-1.5 shadow-[0_6px_16px_-10px_rgb(0_0_0/0.4)] backdrop-blur-md">
+            <span className="card-badge glass glass-strong rounded-[10px] px-2.5 py-1.5">
               <span className={cn("t-figure block text-redline", large ? "text-[2rem]" : "text-[1.45rem]")}>{c.headline.figure}</span>
               <span className="t-label mt-1 flex items-center gap-1.5 text-ink">
                 <EvidenceMark type={c.headline.evidence} />
@@ -57,12 +69,12 @@ export function CaseCard({ c, large = false, className, index = 0 }: { c: CaseSt
         </Link>
         <button
           type="button"
-          onClick={() => setQuick(true)}
-          className="absolute right-3 top-3 z-10 flex h-9 items-center gap-2 rounded-full border border-rule-strong bg-film/90 px-3 text-[0.85rem] font-[600] backdrop-blur-sm transition hover:border-ink sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-          aria-label={`Quick view: ${c.title}`}
+          onClick={(e) => (canWindow ? openCase(c.slug, e.currentTarget) : setQuick(true))}
+          className="glass glass-strong absolute right-3 top-3 z-10 flex h-9 items-center gap-2 rounded-full px-3 text-[0.85rem] font-[600] transition hover:text-datum sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          aria-label={canWindow ? `Open in a window: ${c.title}` : `Quick view: ${c.title}`}
         >
           <ExpandIcon className="size-4" />
-          <span className="hidden sm:inline">Quick view</span>
+          <span className="hidden sm:inline">{canWindow ? "Open in window" : "Quick view"}</span>
         </button>
         <span className="t-label pointer-events-none absolute left-3 top-3 z-10 rounded-[3px] bg-film/90 px-2 py-1 text-ink backdrop-blur-sm">{c.scope}</span>
         {c.photo?.credit && (
@@ -76,7 +88,7 @@ export function CaseCard({ c, large = false, className, index = 0 }: { c: CaseSt
           {c.org}, {c.period}
         </p>
         <h3 className={cn("font-[660] leading-snug tracking-[-0.005em] [font-stretch:104%]", large ? "text-[1.4rem] lg:text-[1.6rem]" : "text-[1.12rem]")}>
-          <Link to={`/work/${c.slug}`} viewTransition className="after:absolute after:inset-0 after:content-[''] transition-colors duration-300 group-hover:text-datum">
+          <Link to={`/work/${c.slug}`} viewTransition onClick={openWindow} className="after:absolute after:inset-0 after:content-[''] transition-colors duration-300 group-hover:text-datum">
             {c.title}
           </Link>
         </h3>
