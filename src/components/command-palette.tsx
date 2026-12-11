@@ -115,8 +115,8 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bool
         title: theme === "drafting" ? "Switch to blueprint (dark)" : "Switch to drafting film (light)",
         keywords: "theme dark light mode",
         run: () => {
-          toggle();
           close();
+          toggle();
         },
       },
     ],
@@ -200,7 +200,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bool
                       i === active && "bg-sheet-2",
                     )}
                   >
-                    <span className={cn("leading-snug", i === active && "text-redline")}>{it.title}</span>
+                    <span className={cn("leading-snug", i === active && "text-datum")}>{it.title}</span>
                     {it.hint && <span className="t-label shrink-0 truncate">{it.hint}</span>}
                   </div>
                 </li>

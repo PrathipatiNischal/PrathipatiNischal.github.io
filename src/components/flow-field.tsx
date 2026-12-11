@@ -42,6 +42,9 @@ export function FlowField({ className }: { className?: string }) {
       red = cs.getPropertyValue("--redline").trim() || red;
     };
 
+    // The pointer stirs the flow: a smoothed point vortex whose strength follows the pointer's speed and decays.
+    const stir = { x: -1e4, y: -1e4, G: 0 };
+    const RC2 = 34 * 34;
     const vel = (px: number, py: number) => {
       const x = px - c.x;
       const y = py - c.y;
@@ -49,7 +52,16 @@ export function FlowField({ className }: { className?: string }) {
       if (r2 < R * R) return { u: 0, v: 0, inside: true };
       const r4 = r2 * r2;
       const k = R * R;
-      return { u: U * (1 - (k * (x * x - y * y)) / r4), v: -U * ((2 * k * x * y) / r4), inside: false };
+      let u = U * (1 - (k * (x * x - y * y)) / r4);
+      let v = -U * ((2 * k * x * y) / r4);
+      if (Math.abs(stir.G) > 0.5) {
+        const sx = px - stir.x;
+        const sy = py - stir.y;
+        const q = stir.G / (2 * Math.PI * (sx * sx + sy * sy + RC2));
+        u += -q * sy;
+        v += q * sx;
+      }
+      return { u, v, inside: false };
     };
 
     const placeBody = () => {
@@ -104,6 +116,7 @@ export function FlowField({ className }: { className?: string }) {
       raf = requestAnimationFrame(tick);
       if (!visible) return;
       if (frame++ % 30 === 0) readColours();
+      stir.G *= 0.94;
 
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0,0,0,0.075)";
@@ -179,6 +192,24 @@ export function FlowField({ className }: { className?: string }) {
       wrap.dataset.dragging = "true";
       e.preventDefault();
     };
+    let lastP: { x: number; y: number; t: number } | null = null;
+    const onHover = (e: PointerEvent) => {
+      if (dragging || reduce) return;
+      const p = local(e);
+      const t = performance.now();
+      if (lastP && p.x >= 0 && p.y >= 0 && p.x <= W && p.y <= H) {
+        const dt = Math.max(8, t - lastP.t);
+        const vx = (p.x - lastP.x) / dt;
+        const vy = (p.y - lastP.y) / dt;
+        const speed = Math.hypot(vx, vy);
+        // Spin direction follows the sweep, so moving the pointer drags the streamlines with it.
+        const dir = Math.sign(vx - vy) || 1;
+        stir.G = Math.max(-260, Math.min(260, stir.G * 0.6 + dir * speed * 160));
+        stir.x = p.x;
+        stir.y = p.y;
+      }
+      lastP = { ...p, t };
+    };
     const onMove = (e: PointerEvent) => {
       if (!dragging) return;
       const p = local(e);
@@ -207,6 +238,7 @@ export function FlowField({ className }: { className?: string }) {
 
     body.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
+    wrap.addEventListener("pointermove", onHover);
     window.addEventListener("pointerup", onUp);
     body.addEventListener("keydown", onKey);
 
@@ -236,6 +268,7 @@ export function FlowField({ className }: { className?: string }) {
       document.removeEventListener("visibilitychange", onVis);
       body.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
+      wrap.removeEventListener("pointermove", onHover);
       window.removeEventListener("pointerup", onUp);
       body.removeEventListener("keydown", onKey);
     };

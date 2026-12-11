@@ -13,6 +13,7 @@ import { caseBySlug, cases, disciplines } from "@/data/cases";
 import { results } from "@/data/content";
 import { headingsOf, loadArticle } from "@/lib/articles";
 import { usePageMeta } from "@/lib/meta";
+import { CountUp } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import NotFound from "@/pages/not-found";
 
@@ -82,7 +83,7 @@ export default function CasePage() {
   return (
     <article>
       <div
-        className="fixed inset-x-0 top-[var(--header-h)] z-30 h-[2px] origin-left bg-redline"
+        className="fixed inset-x-0 top-[var(--hdr,var(--header-h))] z-30 h-[2px] origin-left bg-datum transition-[top] duration-500"
         style={{ transform: `scaleX(${progress})` }}
         aria-hidden="true"
       />
@@ -167,7 +168,7 @@ export default function CasePage() {
                     rs.length >= 3 && i > 0 && "lg:border-l lg:border-t-0",
                   )}
                 >
-                  <span className="t-figure shrink-0 text-[2rem] text-redline">{r.figure}</span>
+                  <CountUp text={r.figure} className="t-figure shrink-0 text-[2rem] text-redline" />
                   <span className="text-[0.97rem] leading-snug">
                     {r.what}
                     <EvidenceTag type={r.evidence} className="mt-3 flex" />
@@ -192,7 +193,7 @@ export default function CasePage() {
                         href={`#${t.id}`}
                         className={cn(
                           "-ml-px block border-l-2 py-1 pl-4 text-[0.95rem] transition-colors",
-                          active === t.id ? "border-redline text-ink" : "border-transparent text-graphite hover:text-ink",
+                          active === t.id ? "border-datum text-ink" : "border-transparent text-graphite hover:text-ink",
                         )}
                       >
                         {t.text}
@@ -249,8 +250,8 @@ export default function CasePage() {
               </Link>
             </div>
             <div className="mt-8 grid gap-x-6 gap-y-12 xs:grid-cols-2 lg:grid-cols-3">
-              {related.map((r) => (
-                <CaseCard key={r.slug} c={r} />
+              {related.map((r, i) => (
+                <CaseCard key={r.slug} c={r} index={i} />
               ))}
             </div>
           </section>

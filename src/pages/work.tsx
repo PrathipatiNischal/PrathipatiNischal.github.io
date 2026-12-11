@@ -1,10 +1,12 @@
 import { useMemo } from "react";
+import { flushSync } from "react-dom";
 import { Link, useSearchParams } from "react-router";
 
 import { CaseCard } from "@/components/case-card";
 import { cases, disciplines, scopeNote, type Discipline } from "@/data/cases";
 import type { Scope } from "@/data/content";
 import { usePageMeta } from "@/lib/meta";
+import { withTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const SCOPES: Scope[] = ["Industry", "Independent", "Academic"];
@@ -23,7 +25,8 @@ export default function Work() {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
-    setParams(next, { replace: true, preventScrollReset: true });
+    // Cards carry view-transition names, so filtering animates them into their new places.
+    withTransition(() => flushSync(() => setParams(next, { replace: true, preventScrollReset: true })));
   };
 
   const list = useMemo(() => {
@@ -67,7 +70,7 @@ export default function Work() {
       </p>
 
       {/* Filters, kept in the URL so a filtered view can be shared. */}
-      <div className="z-30 -mx-5 mt-8 md:sticky md:top-[var(--header-h)] border-y border-rule bg-film/90 px-5 py-3 backdrop-blur-md md:-mx-10 md:px-10">
+      <div className="z-30 -mx-5 mt-8 md:sticky md:top-[var(--hdr,var(--header-h))] md:transition-[top] md:duration-500 border-y border-rule bg-film/90 px-5 py-3 backdrop-blur-md md:-mx-10 md:px-10">
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1" role="group" aria-label="Filter by discipline">
           <button type="button" className="chip" aria-pressed={!d} onClick={() => set("d", null)}>
             All <span className="num opacity-60">{cases.length}</span>
@@ -87,7 +90,7 @@ export default function Work() {
                 aria-pressed={s === sc}
                 onClick={() => set("s", sc)}
                 className={cn(
-                  "h-8 rounded-full px-3.5 text-[0.88rem] font-[560] transition-colors",
+                  "h-8 rounded-full px-3.5 text-[0.88rem] font-[560] transition-colors duration-300 active:scale-95",
                   s === sc ? "bg-ink text-film" : "hover:bg-sheet-2",
                 )}
               >
@@ -125,8 +128,8 @@ export default function Work() {
 
       {list.length > 0 ? (
         <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 xs:grid-cols-2 lg:grid-cols-3">
-          {list.map((c) => (
-            <CaseCard key={c.slug} c={c} />
+          {list.map((c, i) => (
+            <CaseCard key={c.slug} c={c} index={i} />
           ))}
         </div>
       ) : (
