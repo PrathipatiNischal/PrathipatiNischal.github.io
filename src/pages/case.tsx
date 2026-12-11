@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { CaseCard } from "@/components/case-card";
-import { DetonationChart, SuspensionChart } from "@/components/charts";
+import { DetonationChart, SuspensionCharts } from "@/components/charts";
 import { EvidenceTag } from "@/components/evidence";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
@@ -19,7 +19,7 @@ import NotFound from "@/pages/not-found";
 
 const CHARTS: Record<string, () => React.ReactElement> = {
   "detonation-cfd": DetonationChart,
-  "msc-suspension": SuspensionChart,
+  "msc-suspension": SuspensionCharts,
 };
 
 export default function CasePage() {

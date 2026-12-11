@@ -92,18 +92,45 @@ export const DetonationChart = () => (
   />
 );
 
+// MSc dissertation. The 2026 Python rebuild (new data) is the current result; the 2023 original is kept as submitted.
+// The two use different road inputs and comfort metrics, so their figures are not directly comparable.
 export const SuspensionChart = () => (
   <DimensionBars
-    title="Active suspension against a passive one"
+    title="2026 rebuild: active suspension against a passive one"
     evidence="sim"
-    max={40}
-    ticks={[0, 10, 20, 30, 40]}
+    max={80}
+    ticks={[0, 20, 40, 60, 80]}
+    axisLabel="Reduction against the passive baseline, %"
+    rows={[
+      { label: "Weighted seat acceleration, class C road", value: 59.6, display: "59.6%", detail: "lower, 0.453 to 0.183 m/s²" },
+      { label: "Peak weighted seat acceleration, bump", value: 44.1, display: "44.1%", detail: "lower" },
+      { label: "Tuning objective", value: 28.7, display: "28.7%", detail: "lower" },
+    ]}
+    note="Seat, body and wheel quarter-car with a PID-controlled actuator, rebuilt in Python: ISO 8608 class C road at 80 km/h, ISO 2631-1 weighting. The cost was 33.0% higher dynamic tyre load. Modelled, not measured."
+  />
+);
+
+export const SuspensionChart2023 = () => (
+  <DimensionBars
+    title="2023 original: active suspension against a passive one"
+    evidence="sim"
+    max={50}
+    ticks={[0, 10, 20, 30, 40, 50]}
     axisLabel="Improvement over passive suspension, %"
     rows={[
       { label: "Stability index", value: 15, display: "15%", detail: "higher" },
       { label: "Passenger-seat RMS acceleration", value: 21, display: "21%", detail: "lower, at nominal stiffness" },
       { label: "Peak seat displacement", value: 37, display: "37%", detail: "lower, at nominal stiffness" },
     ]}
-    note="Three-mass quarter-car model with a PID-controlled actuator and Pacejka tyre forces, in MATLAB and Simulink. Modelled, not measured."
+    note="Three-mass quarter-car model with a PID-controlled actuator and Pacejka tyre forces, in MATLAB and Simulink, as submitted in 2023. Modelled, not measured."
   />
+);
+
+export const SuspensionCharts = () => (
+  <div className="space-y-12">
+    <SuspensionChart />
+    <div className="border-t border-rule pt-10">
+      <SuspensionChart2023 />
+    </div>
+  </div>
 );
