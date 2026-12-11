@@ -45,9 +45,9 @@ export function EvidenceTag({ type, className }: { type: Evidence; className?: s
   );
 }
 
-export function EvidenceLegend({ className }: { className?: string }) {
+export function EvidenceLegend({ className, ...rest }: { className?: string; "data-reveal"?: boolean }) {
   return (
-    <dl className={cn("grid gap-x-8 gap-y-3 sm:grid-cols-2", className)}>
+    <dl className={cn("grid gap-x-8 gap-y-3 sm:grid-cols-2", className)} {...rest}>
       {(Object.keys(evidenceInfo) as Evidence[]).map((k) => (
         <div key={k} className="flex gap-3">
           <dt className="pt-[0.2rem] text-ink">

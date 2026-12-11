@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from "react-router";
 import { PaletteProvider } from "@/components/command-palette";
 import { HatchDefs } from "@/components/hatch-defs";
 import { Footer, Header } from "@/components/site-chrome";
+import { RevealObserver } from "@/lib/motion";
 
 export default function Layout() {
   return (
@@ -20,6 +21,7 @@ export default function Layout() {
       </main>
       <Footer />
       <ScrollRestoration />
+      <RevealObserver />
     </PaletteProvider>
   );
 }

@@ -28,14 +28,20 @@ export default function Home() {
               className="pointer-events-none absolute inset-0 z-[1] hidden bg-[linear-gradient(90deg,var(--sheet)_0%,color-mix(in_srgb,var(--sheet)_78%,transparent)_36%,transparent_58%)] lg:block"
             />
             <div className="pointer-events-none relative z-[2] order-1 flex flex-col p-6 pt-8 sm:p-10 lg:order-none lg:p-14">
-              <p className="t-label text-ink">
+              <p className="t-label hero-fade text-ink" style={{ ["--d" as string]: "0s" }}>
                 {profile.role}, {profile.location}
               </p>
-              <h1 id="hero-title" className="t-display mt-4 max-w-[13ch]">
-                Design it, simulate it, then check it against the test.
+              <h1 id="hero-title" className="t-display mt-4 max-w-[13ch]" aria-label="Design it, simulate it, then check it against the test.">
+                {["Design it,", "simulate it,", "then check it", "against the test."].map((line, i) => (
+                  <span key={line} className="hero-line" aria-hidden="true">
+                    <span style={{ ["--i" as string]: i }}>{line}</span>
+                  </span>
+                ))}
               </h1>
-              <p className="t-lead mt-6 max-w-[46ch] text-ink/80">{profile.intro}</p>
-              <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
+              <p className="t-lead hero-fade mt-6 max-w-[46ch] text-ink/80" style={{ ["--d" as string]: "0.5s" }}>
+                {profile.intro}
+              </p>
+              <div className="hero-fade pointer-events-auto mt-8 flex flex-wrap gap-3" style={{ ["--d" as string]: "0.65s" }}>
                 <Link to="/work" viewTransition className="btn btn-ink">
                   See the work
                 </Link>
@@ -46,7 +52,7 @@ export default function Home() {
             </div>
 
             {/* Title block, as on a drawing. */}
-            <dl className="pointer-events-auto relative z-[2] order-3 m-4 grid self-stretch border-[1.5px] border-ink bg-sheet text-[0.88rem] sm:m-6 sm:ml-auto sm:w-[25rem] lg:absolute lg:bottom-6 lg:right-6 lg:m-0">
+            <dl className="hero-block pointer-events-auto relative z-[2] order-3 m-4 grid self-stretch overflow-hidden rounded-[4px] border-[1.5px] border-ink bg-sheet shadow-[var(--shadow)] text-[0.88rem] sm:m-6 sm:ml-auto sm:w-[25rem] lg:absolute lg:bottom-6 lg:right-6 lg:m-0">
               <div className="grid grid-cols-[6.2rem_1fr] border-b border-ink">
                 <dt className="t-label border-r border-ink px-3 py-2">Drawn by</dt>
                 <dd className="px-3 py-2 font-[640]">{profile.name}</dd>
@@ -62,7 +68,7 @@ export default function Home() {
               <div className="grid grid-cols-[6.2rem_1fr]">
                 <dt className="t-label border-r border-ink px-3 py-2">Figure</dt>
                 <dd className="px-3 py-2 leading-snug text-graphite">
-                  Potential flow past a cylinder, computed live. Drag the cylinder. <span className="text-redline">Red</span> marks flow faster than 1.6 times the free stream.
+                  Potential flow past a cylinder, computed live. Drag the cylinder, or sweep the pointer across the flow to stir it. <span className="text-redline">Orange</span> marks flow faster than 1.6 times the free stream.
                 </dd>
               </div>
             </dl>
@@ -89,7 +95,7 @@ export default function Home() {
               A number on a portfolio means little without its source. Each result below says whether it came from a test, was reported at work, was simulated or was calculated.
             </p>
           </div>
-          <EvidenceLegend className="sheet p-5" />
+          <EvidenceLegend className="sheet p-5" data-reveal />
         </div>
         <div className="mt-8">
           <ResultRail items={results} label="Results" />
@@ -107,8 +113,8 @@ export default function Home() {
         </div>
         <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           <CaseCard c={featured[0]} large className="sm:col-span-2 lg:row-span-2" />
-          {featured.slice(1).map((c) => (
-            <CaseCard key={c.slug} c={c} />
+          {featured.slice(1).map((c, i) => (
+            <CaseCard key={c.slug} c={c} index={i + 1} />
           ))}
         </div>
       </section>
@@ -119,7 +125,7 @@ export default function Home() {
         </h2>
         <div className="mt-10 grid border-t border-ink md:grid-cols-3">
           {capabilities.map((c, i) => (
-            <div key={c.title} className={`py-7 md:pr-8 ${i > 0 ? "border-t border-rule md:border-l md:border-t-0 md:pl-8" : ""}`}>
+            <div key={c.title} data-reveal style={{ ["--i" as string]: i }} className={`py-7 md:pr-8 ${i > 0 ? "border-t border-rule md:border-l md:border-t-0 md:pl-8" : ""}`}>
               <h3 className="t-h3">{c.title}</h3>
               <p className="mt-3 text-graphite">{c.body}</p>
             </div>
@@ -137,7 +143,7 @@ export default function Home() {
             <ul className="mt-6 space-y-3">
               {research.interests.map((i) => (
                 <li key={i} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-[0.8em] h-[2px] w-4 shrink-0 bg-redline" />
+                  <span aria-hidden="true" className="mt-[0.8em] h-[2px] w-4 shrink-0 bg-datum" />
                   <span>{i}</span>
                 </li>
               ))}
@@ -146,7 +152,7 @@ export default function Home() {
               Read the research page
             </Link>
           </div>
-          <div className="sheet self-start p-6 sm:p-8">
+          <div className="sheet self-start p-6 shadow-[var(--shadow)] sm:p-8" data-reveal>
             <DetonationChart />
             <Link to="/work/detonation-cfd" viewTransition className="link mt-6 inline-block font-[600]">
               How the detonation model was set up

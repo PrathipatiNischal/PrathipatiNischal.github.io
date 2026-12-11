@@ -8,17 +8,22 @@ import { Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { disciplines, type CaseStudy } from "@/data/cases";
 import { results } from "@/data/content";
+import { tiltHandlers } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export function CaseCard({ c, large = false, className }: { c: CaseStudy; large?: boolean; className?: string }) {
+export function CaseCard({ c, large = false, className, index = 0 }: { c: CaseStudy; large?: boolean; className?: string; index?: number }) {
   const [quick, setQuick] = useState(false);
   return (
-    <article className={cn("group relative flex flex-col", className)}>
-      <div className="relative">
+    <article
+      className={cn("card group relative flex flex-col", className)}
+      data-reveal
+      style={{ ["--i" as string]: index % 6, viewTransitionName: `card-${c.slug}` }}
+    >
+      <div className="card-media relative overflow-hidden rounded-[6px] border border-rule bg-sheet" {...tiltHandlers()}>
         <Link
           to={`/work/${c.slug}`}
           viewTransition
-          className="block overflow-hidden rounded-[3px] border border-rule bg-sheet transition-colors group-hover:border-ink"
+          className="block overflow-hidden"
           aria-label={c.title}
           tabIndex={-1}
         >
@@ -29,7 +34,7 @@ export function CaseCard({ c, large = false, className }: { c: CaseStudy; large?
                 urls={c.photo.urls}
                 alt=""
                 sizes={large ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 480px) 50vw, 100vw"}
-                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
               />
             </div>
           ) : (
@@ -37,11 +42,11 @@ export function CaseCard({ c, large = false, className }: { c: CaseStudy; large?
               className={cn("grid place-items-center p-[7%]", large ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[4/3]")}
               style={{ viewTransitionName: `cover-${c.slug}` }}
             >
-              <Schematic id={c.cover} quiet className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.025]" />
+              <Schematic id={c.cover} quiet className="w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
             </div>
           )}
           <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
-            <span className="rounded-[3px] bg-film/90 px-2.5 py-1.5 backdrop-blur-sm">
+            <span className="card-badge rounded-[4px] bg-film/90 px-2.5 py-1.5 shadow-[0_6px_16px_-10px_rgb(0_0_0/0.4)] backdrop-blur-md">
               <span className={cn("t-figure block text-redline", large ? "text-[2rem]" : "text-[1.45rem]")}>{c.headline.figure}</span>
               <span className="t-label mt-1 flex items-center gap-1.5 text-ink">
                 <EvidenceMark type={c.headline.evidence} />
@@ -71,7 +76,7 @@ export function CaseCard({ c, large = false, className }: { c: CaseStudy; large?
           {c.org}, {c.period}
         </p>
         <h3 className={cn("font-[660] leading-snug tracking-[-0.005em] [font-stretch:104%]", large ? "text-[1.4rem] lg:text-[1.6rem]" : "text-[1.12rem]")}>
-          <Link to={`/work/${c.slug}`} viewTransition className="after:absolute after:inset-0 after:content-[''] hover:text-redline">
+          <Link to={`/work/${c.slug}`} viewTransition className="after:absolute after:inset-0 after:content-[''] transition-colors duration-300 group-hover:text-datum">
             {c.title}
           </Link>
         </h3>

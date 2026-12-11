@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { EvidenceTag } from "@/components/evidence";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import type { Result } from "@/data/content";
+import { CountUp } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 // A horizontally scrolling strip of measured, reported, simulated and calculated results.
@@ -37,22 +38,22 @@ export function ResultRail({ items, label }: { items: Result[]; label: string })
   return (
     <div className="relative">
       <div className="mb-4 flex items-center justify-end gap-2">
-        <button type="button" onClick={() => by(-1)} disabled={edge.start} className="grid size-10 place-items-center rounded-full border border-rule-strong transition hover:border-ink disabled:opacity-35" aria-label="Previous results">
+        <button type="button" onClick={() => by(-1)} disabled={edge.start} className="grid size-10 place-items-center rounded-full border border-rule-strong transition duration-300 hover:border-datum hover:text-datum active:scale-90 disabled:pointer-events-none disabled:opacity-35" aria-label="Previous results">
           <ChevronLeft />
         </button>
-        <button type="button" onClick={() => by(1)} disabled={edge.end} className="grid size-10 place-items-center rounded-full border border-rule-strong transition hover:border-ink disabled:opacity-35" aria-label="Next results">
+        <button type="button" onClick={() => by(1)} disabled={edge.end} className="grid size-10 place-items-center rounded-full border border-rule-strong transition duration-300 hover:border-datum hover:text-datum active:scale-90 disabled:pointer-events-none disabled:opacity-35" aria-label="Next results">
           <ChevronRight />
         </button>
       </div>
       <ul
         ref={scroller}
         aria-label={label}
-        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[3px] border border-rule bg-sheet"
+        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth rounded-[8px] border border-rule bg-sheet shadow-[var(--shadow)]"
       >
         {items.map((r, i) => {
           const body = (
             <>
-              <span className="t-figure block text-[2.4rem] text-ink transition-colors group-hover:text-redline sm:text-[2.75rem]">{r.figure}</span>
+              <CountUp text={r.figure} className="t-figure block text-[2.4rem] text-ink transition-colors duration-300 group-hover:text-redline sm:text-[2.75rem]" />
               <span className="mt-4 block text-[0.97rem] leading-snug">{r.what}</span>
               <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-5">
                 <span className="t-label text-ink">{r.where}</span>
@@ -65,11 +66,12 @@ export function ResultRail({ items, label }: { items: Result[]; label: string })
               key={i}
               className={cn(
                 "flex w-[82%] shrink-0 snap-start flex-col xs:w-[19rem] sm:w-[21rem]",
+                "[&>*]:transition-[background-color] [&>*]:duration-300",
                 i > 0 && "border-l border-rule",
               )}
             >
               {r.slug ? (
-                <Link to={`/work/${r.slug}`} viewTransition className="group flex h-full flex-col p-6 transition-colors hover:bg-sheet-2">
+                <Link to={`/work/${r.slug}`} viewTransition className="group relative flex h-full flex-col p-6 hover:bg-sheet-2">
                   {body}
                 </Link>
               ) : (
