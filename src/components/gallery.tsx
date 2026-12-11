@@ -17,7 +17,7 @@ export function Gallery({ figures, title }: { figures: Figure[]; title: string }
         <h2 id="gallery-title" className="t-h2">
           From the project
         </h2>
-        <p className="t-label">{figures.length} images from the original work. Select one to enlarge.</p>
+        <p className="t-label">{figures.length === 1 ? "One image" : `${figures.length} images`} from the original work. Select {figures.length === 1 ? "it" : "one"} to enlarge.</p>
       </div>
       <ul className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {figures.map((f, i) => (
