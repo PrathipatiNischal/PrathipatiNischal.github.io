@@ -1,5 +1,5 @@
 // Single source of site content. Every factual line traces to a claim in
-// Nischal Prathipati's master CV fact file (v7). Keep qualifiers exactly:
+// Nischal Prathipati's master CV fact file (v8). Keep qualifiers exactly:
 // reported, simulated, calculated, estimated, approximately.
 // Never add the MSc classification or mark, a phone number, or employer rig values.
 
@@ -107,6 +107,22 @@ export const results: Result[] = [
     scope: "Academic",
     evidence: "sim",
     slug: "msc-suspension",
+  },
+  {
+    figure: "−75%",
+    what: "RMS displacement error around a cylinder with three PIV correlation passes instead of one (0.461 to 0.113 px), measured on synthetic images with a known answer.",
+    where: "Independent project",
+    scope: "Independent",
+    evidence: "sim",
+    slug: "piv-pipeline",
+  },
+  {
+    figure: "62%",
+    what: "Calculated material utilisation of the strip layout for a five-station progressive die stamping a 24-slot stator lamination from 0.5 mm strip.",
+    where: "BTech capstone, VIT",
+    scope: "Academic",
+    evidence: "calc",
+    slug: "progressive-die",
   },
   {
     figure: "14%",
