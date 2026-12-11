@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
 
 import Layout from "@/layout";
+import RouteError from "@/route-error";
 import { ThemeProvider } from "@/lib/theme";
 
 const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
@@ -10,6 +11,7 @@ const router = createBrowserRouter(
     {
       path: "/",
       Component: Layout,
+      ErrorBoundary: RouteError,
       children: [
         { index: true, lazy: page(() => import("@/pages/home")) },
         { path: "work", lazy: page(() => import("@/pages/work")) },
