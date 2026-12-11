@@ -101,8 +101,8 @@ export const results: Result[] = [
     slug: "vibration-mount",
   },
   {
-    figure: "21%",
-    what: "Lower passenger-seat RMS acceleration than a passive suspension, from a PID-controlled active quarter-car model at nominal stiffness.",
+    figure: "59.6%",
+    what: "Lower frequency-weighted seat acceleration than a passive suspension (0.453 to 0.183 m/s²), from the 2026 Python rebuild of a PID-controlled active quarter-car on an ISO 8608 class C road at 80 km/h.",
     where: "MSc dissertation, Leeds",
     scope: "Academic",
     evidence: "sim",
@@ -414,7 +414,7 @@ export const research = {
     },
     {
       title: "Vehicle dynamics and control",
-      body: "The MSc dissertation: a three-mass quarter-car model with a PID-controlled active actuator, Pacejka tyre forces and virtual vehicle-dynamics tests in MATLAB, Simulink and Simscape.",
+      body: "The MSc dissertation: a three-mass quarter-car model with a PID-controlled active actuator, Pacejka tyre forces and virtual vehicle-dynamics tests, built in MATLAB, Simulink and Simscape in 2023 and rebuilt in Python in 2026 with ISO comfort metrics and new data.",
       slug: "msc-suspension",
     },
     {
