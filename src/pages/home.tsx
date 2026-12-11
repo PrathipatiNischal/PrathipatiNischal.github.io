@@ -1,12 +1,13 @@
 import { Link } from "react-router";
 
+import { Bento } from "@/components/bento";
 import { CaseCard } from "@/components/case-card";
 import { DetonationChart } from "@/components/charts";
 import { EvidenceLegend } from "@/components/evidence";
 import { FlowField } from "@/components/flow-field";
 import { ResultRail } from "@/components/result-rail";
 import { cases } from "@/data/cases";
-import { capabilities, profile, research, results, status } from "@/data/content";
+import { capabilities, profile, research, results } from "@/data/content";
 import { usePageMeta } from "@/lib/meta";
 
 const BASE = import.meta.env.BASE_URL;
@@ -85,6 +86,15 @@ export default function Home() {
         </ul>
       </section>
 
+      <section className="wrap mt-14 md:mt-20" aria-labelledby="glance-title">
+        <h2 id="glance-title" className="t-title max-w-[16ch]">
+          At a glance
+        </h2>
+        <div className="mt-8">
+          <Bento />
+        </div>
+      </section>
+
       <section className="wrap mt-20 md:mt-28" aria-labelledby="results-title">
         <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-end">
           <div>
@@ -161,21 +171,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="wrap mt-20 md:mt-28" aria-labelledby="now-title">
-        <div className="grid gap-6 border-t border-ink pt-8 md:grid-cols-[14rem_1fr]">
-          <h2 id="now-title" className="t-h2">
-            {status.asOf}
-          </h2>
-          <dl className="divide-y divide-rule">
-            {status.items.map((s) => (
-              <div key={s.label} className="grid gap-1 py-4 first:pt-0 sm:grid-cols-[9rem_1fr] sm:gap-6">
-                <dt className="t-label pt-0.5">{s.label}</dt>
-                <dd className="text-[1.08rem]">{s.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
     </>
   );
 }
