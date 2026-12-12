@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import { DetonationChart, SuspensionCharts } from "@/components/charts";
 import { EvidenceTag } from "@/components/evidence";
 import { Markdown } from "@/components/markdown";
-import { Picture, PhotoCredit } from "@/components/picture";
+import { Gallery } from "@/components/gallery";
+import { coverFit, Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { caseBySlug, disciplines } from "@/data/cases";
 import { results } from "@/data/content";
 import { loadArticle } from "@/lib/articles";
+import { cn } from "@/lib/utils";
 
 const CHARTS: Record<string, () => React.ReactElement> = {
   "detonation-cfd": DetonationChart,
@@ -39,7 +41,7 @@ export default function CaseWindowBody({ slug }: { slug: string }) {
         {c.photo ? (
           <>
             <div className="sheet overflow-hidden">
-              <Picture src={c.photo.src} urls={c.photo.urls} alt={c.photo.alt} sizes="46rem" className="aspect-video w-full object-cover" />
+              <Picture src={c.photo.src} urls={c.photo.urls} alt={c.photo.alt} sizes="46rem" className={cn("aspect-video w-full", coverFit(c.photo))} />
             </div>
             <PhotoCredit photo={c.photo} className="mt-2 text-[0.8rem] leading-snug text-graphite" />
           </>
@@ -75,6 +77,8 @@ export default function CaseWindowBody({ slug }: { slug: string }) {
           <Chart />
         </div>
       )}
+
+      {c.gallery && c.gallery.length > 0 && <Gallery figures={c.gallery} title={c.short} compact idPrefix={`w-${c.slug}-`} />}
 
       <div className="mt-8">
         {md === null ? <p className="t-label">Loading the case study…</p> : md ? <Markdown source={md} idPrefix={`w-${c.slug}-`} /> : null}
