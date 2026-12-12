@@ -38,6 +38,9 @@ export type Photo = {
   src?: string;
   urls?: { w800: string; w1600: string };
   alt: string;
+  // A figure from the project itself (a plot, drawing or contour) is shown whole on white, not cropped.
+  fit?: "contain";
+  caption?: string;
   credit?: { author: string; license: string; licenseUrl?: string; page: string };
 };
 
@@ -134,7 +137,6 @@ export const cases: CaseStudy[] = [
     tools: ["Python, NumPy and SciPy (2026 rebuild)", "MATLAB, Simulink and Simscape (2023)", "ANSYS and Fusion 360 (2023)", "LaTeX"],
     featured: true,
     gallery: [
-      { src: "media/msc-suspension/bump-response-2026", alt: "Three stacked plots of weighted seat acceleration, suspension working space and actuator force over a half-sine bump", caption: "2026 rebuild: response to a half-sine bump for the passive baseline, a re-tuned passive suspension and the body-velocity controller. Peak weighted seat acceleration fell by 44.1% (simulated)." },
       { src: "media/msc-suspension/seat-psd-2026", alt: "Power spectral density of seat acceleration, unweighted and ISO 2631-1 weighted, for four suspension designs", caption: "2026 rebuild: power spectral density of seat acceleration on the ISO 8608 class C road, unweighted and ISO 2631-1 weighted. The shaded band marks 4–8 Hz." },
       { src: "media/msc-suspension/stiffness-sensitivity-2026", alt: "Tuning objective against spring-stiffness scale factor for the active and passive designs", caption: "2026 rebuild: tuning objective against spring stiffness. With the gains held fixed, ±15% stiffness moved the active design by 0.1%, against 3.4–5.3% for the passive designs (simulated)." },
       { src: "media/msc-suspension/simulink-model", alt: "Simulink block diagram of the quarter-car model with PID controller", caption: "2023 original: the three-mass quarter-car model in Simulink, with the PID controller driving the active actuator." },
@@ -142,7 +144,7 @@ export const cases: CaseStudy[] = [
       { src: "media/msc-suspension/stiffness-table", alt: "Table of maximum and RMS acceleration and displacement at three spring stiffnesses", caption: "2023 original: results at three spring stiffnesses. At nominal stiffness, RMS seat acceleration falls from 0.5878 to 0.4658 and peak displacement from 0.0059 to 0.0037." },
     ],
 
-    photo: commons("9/9f/20180630_Tesla_Model_S_70D_2015_midnight_blue_left_front.jpg", "20180630_Tesla_Model_S_70D_2015_midnight_blue_left_front.jpg", "A Tesla Model S, the car whose published data parameterised the model", "Granada", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
+    photo: { src: "media/msc-suspension/bump-response-2026", fit: "contain", alt: "Three stacked plots of weighted seat acceleration, suspension working space and actuator force over a half-sine bump", caption: "2026 rebuild: response to a half-sine bump for the passive baseline, a re-tuned passive suspension and the body-velocity controller. Peak weighted seat acceleration fell by 44.1% (simulated)." },
   },
   {
     slug: "f1-aero",
@@ -257,8 +259,8 @@ export const cases: CaseStudy[] = [
     disciplines: ["cfd"],
     cover: "PIV",
     tools: ["Python", "NumPy", "SciPy", "Matplotlib", "pytest", "GitHub Actions", "OpenPIV (cross-check)"],
+    photo: { src: "media/piv-pipeline/cylinder-validation", fit: "contain", alt: "Synthetic particle image around a cylinder, the measured displacement field and the error map", caption: "Synthetic particle image of potential flow past a cylinder (left), the measured displacement field (centre) and the error against the exact field (right). The largest errors sit next to the body." },
     gallery: [
-      { src: "media/piv-pipeline/cylinder-validation", alt: "Synthetic particle image around a cylinder, the measured displacement field and the error map", caption: "Synthetic particle image of potential flow past a cylinder (left), the measured displacement field (centre) and the error against the exact field (right). The largest errors sit next to the body." },
       { src: "media/piv-pipeline/error-by-passes", alt: "Bar chart of RMS error for one, two and three correlation passes", caption: "RMS error by number of correlation passes. For the cylinder it falls from 0.461 px to 0.113 px; for uniform flow, smaller windows only add random error." },
       { src: "media/piv-pipeline/peak-locking", alt: "Mean error against the sub-pixel part of the displacement for two particle sizes", caption: "Peak locking: with 1.0 px particle images the mean error swings to 0.17 px; with 2.6 px images it stays within ±0.04 px." },
       { src: "media/piv-pipeline/openpiv-vector-field", alt: "Vector field of the cylinder case processed with OpenPIV", caption: "The same cylinder image pair processed with OpenPIV, as a cross-check: 0.058 px RMS error away from the body, against 0.043 px for this code." },
@@ -283,10 +285,9 @@ export const cases: CaseStudy[] = [
       { src: "media/cylinder-cfd/near-wall-mesh", alt: "Triangular mesh around the cylinder with layered cells at the wall", caption: "The mesh near the cylinder: inflation layers along the wall, triangles outside them." },
       { src: "media/cylinder-cfd/mesh-study", alt: "Four meshes of increasing refinement around the cylinder", caption: "Meshes of increasing refinement used for the mesh-independence study." },
       { src: "media/cylinder-cfd/mesh-independence-contours", alt: "Velocity contours from each mesh, side by side", caption: "Velocity contours from each mesh, compared before the final mesh was chosen." },
-      { src: "media/cylinder-cfd/separation-pathlines", alt: "Pathlines coloured by streamwise velocity, separating from the cylinder into a recirculation zone", caption: "Pathlines coloured by streamwise velocity: the flow accelerates over the top of the cylinder, separates, and rolls into a recirculation zone behind it." },
       { src: "media/cylinder-cfd/wake-recirculation", alt: "Close-up of the recirculating wake behind the cylinder", caption: "Close-up of the recirculation zone, where the streamwise velocity turns negative." },
     ],
-    photo: commons("2/2c/Vortex-street-1.jpg", "Vortex-street-1.jpg", "A von Kármán vortex street in clouds downwind of the Juan Fernández Islands, from Landsat 7", "Bob Cahalan, NASA GSFC", "Public domain", ""),
+    photo: { src: "media/cylinder-cfd/separation-pathlines", fit: "contain", alt: "Pathlines coloured by streamwise velocity, separating from the cylinder into a recirculation zone", caption: "Pathlines coloured by streamwise velocity: the flow accelerates over the top of the cylinder, separates, and rolls into a recirculation zone behind it." },
   },
   {
     slug: "progressive-die",
@@ -303,10 +304,7 @@ export const cases: CaseStudy[] = [
     disciplines: ["design", "motors", "fea"],
     cover: "STRIP",
     tools: ["AutoCAD", "ANSYS Workbench (static structural)", "D2 tool steel data"],
-    gallery: [
-      { src: "media/progressive-die/strip-layout", alt: "Drawing of the strip with the lamination at five successive stages", caption: "My strip layout from the capstone poster: the lamination at its five stages, from pilot holes to the blanked disc." },
-    ],
-    photo: commons("f/f5/Motor_laminations_by_Zureks.jpg", "Motor_laminations_by_Zureks.jpg", "Stamped electric-motor stator and rotor laminations", "Zureks", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0", 1508),
+    photo: { src: "media/progressive-die/strip-layout", fit: "contain", alt: "Drawing of the strip with the lamination at five successive stages", caption: "My strip layout from the capstone poster: the lamination at its five stages, from pilot holes to the blanked disc." },
   },
   {
     slug: "autonomous-pod",

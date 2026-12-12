@@ -3,8 +3,9 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { EvidenceMark, EvidenceTag } from "@/components/evidence";
+import { Gallery } from "@/components/gallery";
 import { CloseIcon, ExpandIcon } from "@/components/icons";
-import { Picture, PhotoCredit } from "@/components/picture";
+import { coverFit, Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { useWindows } from "@/components/windows";
 import { disciplines, type CaseStudy } from "@/data/cases";
@@ -46,7 +47,7 @@ export function CaseCard({ c, large = false, className, index = 0 }: { c: CaseSt
                 urls={c.photo.urls}
                 alt=""
                 sizes={large ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 480px) 50vw, 100vw"}
-                className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+                className={cn("h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]", coverFit(c.photo))}
               />
             </div>
           ) : (
@@ -116,7 +117,7 @@ export function QuickView({ c, open, onOpenChange }: { c: CaseStudy; open: boole
             {c.photo ? (
               <>
               <div className="sheet overflow-hidden">
-                <Picture src={c.photo.src} urls={c.photo.urls} alt={c.photo.alt} sizes="34rem" className="aspect-video w-full object-cover" />
+                <Picture src={c.photo.src} urls={c.photo.urls} alt={c.photo.alt} sizes="34rem" className={cn("aspect-video w-full", coverFit(c.photo))} />
               </div>
               <PhotoCredit photo={c.photo} className="mt-2 text-[0.8rem] leading-snug text-graphite" />
               </>
@@ -150,6 +151,7 @@ export function QuickView({ c, open, onOpenChange }: { c: CaseStudy; open: boole
               <dt className="t-label pt-0.5">Tools</dt>
               <dd>{c.tools.join(", ")}</dd>
             </dl>
+            {c.gallery && c.gallery.length > 0 && <Gallery figures={c.gallery} title={c.short} compact idPrefix={`q-${c.slug}-`} />}
           </div>
           <div className="border-t border-rule p-5">
             <Link to={`/work/${c.slug}`} viewTransition className="btn btn-ink w-full" onClick={() => onOpenChange(false)}>
