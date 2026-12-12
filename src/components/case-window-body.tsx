@@ -4,6 +4,7 @@ import { DetonationChart, SuspensionCharts } from "@/components/charts";
 import { EvidenceTag } from "@/components/evidence";
 import { Markdown } from "@/components/markdown";
 import { Gallery } from "@/components/gallery";
+import { ModelViewer } from "@/components/model-viewer";
 import { coverFit, Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { caseBySlug, disciplines } from "@/data/cases";
@@ -76,6 +77,15 @@ export default function CaseWindowBody({ slug }: { slug: string }) {
         <div className="sheet mt-8 p-5">
           <Chart />
         </div>
+      )}
+
+      {c.model && (
+        <section aria-labelledby={`w-${c.slug}-model-title`} className="mt-8">
+          <h2 id={`w-${c.slug}-model-title`} className="t-h3">
+            The 3D model
+          </h2>
+          <ModelViewer {...c.model} className="mt-4" />
+        </section>
       )}
 
       {c.gallery && c.gallery.length > 0 && <Gallery figures={c.gallery} title={c.short} compact idPrefix={`w-${c.slug}-`} />}

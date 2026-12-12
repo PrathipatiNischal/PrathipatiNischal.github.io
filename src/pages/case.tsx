@@ -6,6 +6,7 @@ import { DetonationChart, SuspensionCharts } from "@/components/charts";
 import { EvidenceTag } from "@/components/evidence";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
+import { ModelViewer } from "@/components/model-viewer";
 import { Markdown } from "@/components/markdown";
 import { coverFit, Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
@@ -176,6 +177,15 @@ export default function CasePage() {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {c.model && (
+          <section aria-labelledby="model-title" className="mt-14">
+            <h2 id="model-title" className="t-h2">
+              The 3D model
+            </h2>
+            <ModelViewer {...c.model} className="mt-6 max-w-[64rem]" />
           </section>
         )}
 

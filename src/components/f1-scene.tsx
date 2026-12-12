@@ -12,9 +12,9 @@ function panels(): Panel[] {
   const c = caseBySlug("f1-aero");
   if (!c) return [];
   const list: Panel[] = [];
-  if (c.photo?.src && !c.photo.src.startsWith("http")) list.push({ src: c.photo.src, alt: c.photo.alt ?? "", caption: "The 2022-regulation concept, side view." });
+  if (c.photo?.src && !c.photo.src.startsWith("http")) list.push({ src: c.photo.src, alt: c.photo.alt ?? "", caption: c.photo.caption ?? c.photo.alt ?? "" });
   for (const g of c.gallery ?? []) if (!g.src.includes("residuals")) list.push({ src: g.src, alt: g.alt, caption: g.caption ?? g.alt });
-  return list;
+  return list.slice(0, 6);
 }
 
 type Props = { className?: string; onOpen?: () => void };

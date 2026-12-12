@@ -28,6 +28,8 @@ export type CaseStudy = {
   // Real images from the project, served from public/media as <name>-800.webp and <name>-1600.webp.
   photo?: Photo;
   gallery?: Figure[];
+  // An interactive 3D model (glTF under public), shown above the gallery.
+  model?: { src: string; poster: string; view?: [number, number, number]; alt: string; size: string; caption: string };
 };
 
 export type Figure = { src: string; alt: string; caption: string };
@@ -162,12 +164,30 @@ export const cases: CaseStudy[] = [
     cover: "F1",
     tools: ["CATIA", "SolidWorks", "ANSYS CFX", "ANSYS Fluent", "OpenFOAM"],
     featured: true,
-    photo: { src: "media/f1-aero/concept-side", alt: "Render of the 2022-regulation F1 concept car, side view" },
+    photo: {
+      src: "media/f1-aero/render-three-quarter",
+      alt: "Render of the 2022-regulation F1 concept car from the front three-quarter view",
+      caption: "My 2022-regulation concept, rendered from its 3D model.",
+    },
+    model: {
+      src: "models/f1-concept.glb",
+      poster: "media/f1-aero/render-rear",
+      view: [148, 17, 5.6],
+      alt: "Interactive 3D model of the 2022-regulation F1 concept car",
+      size: "1 MB",
+      caption: "The concept's 3D model, simplified for the browser. Drag to turn it, scroll or pinch to zoom.",
+    },
     gallery: [
       { src: "media/f1-aero/velocity-plane", alt: "Velocity contour on a horizontal plane through the car", caption: "Velocity on a horizontal plane, ANSYS CFX. The wake behind the rear wheels and rear wing shows as the slow blue region." },
       { src: "media/f1-aero/total-pressure", alt: "Total-pressure contour on a vertical plane along the car", caption: "Total pressure on the centre plane, ANSYS CFX, showing the pressure loss in the wake." },
-      { src: "media/f1-aero/concept-top", alt: "Render of the concept car from above", caption: "The concept from above: revised front wing, sidepods and air-box." },
-      { src: "media/f1-aero/concept-rear", alt: "Render of the concept car from behind, showing the diffuser", caption: "Rear view: redesigned diffuser channels and diffuser exit." },
+      { src: "media/f1-aero/render-underside", alt: "Render of the concept car from directly below, showing the floor", caption: "The floor from below: the two underfloor channels that make the 2022 cars' ground-effect downforce, running into the diffuser." },
+      { src: "media/f1-aero/render-front", alt: "Render of the concept car from the front", caption: "Front view: the nose, front-wing elements and endplates." },
+      { src: "media/f1-aero/render-side", alt: "Render of the concept car from the side", caption: "Side view of the 3D model." },
+      { src: "media/f1-aero/render-top", alt: "Render of the concept car from above", caption: "Plan view: sidepod shape, halo and rear wing." },
+      { src: "media/f1-aero/render-rear", alt: "Render of the concept car from the rear three-quarter view", caption: "Rear three-quarter view: rear wing, beam wing and diffuser." },
+      { src: "media/f1-aero/concept-side", alt: "Original project render of the concept car, side view", caption: "Original render from the 2021 project presentation, side view." },
+      { src: "media/f1-aero/concept-top", alt: "Original project render of the concept car from above", caption: "Original render from the 2021 project presentation: revised front wing, sidepods and air-box." },
+      { src: "media/f1-aero/concept-rear", alt: "Original project render of the concept car from behind, showing the diffuser", caption: "Original render from the 2021 project presentation: redesigned diffuser channels and diffuser exit." },
       { src: "media/f1-aero/residuals", alt: "Plot of solver residuals falling over the run", caption: "Residuals of the CFX run for velocity, pressure, k and ω." },
     ],
   },
