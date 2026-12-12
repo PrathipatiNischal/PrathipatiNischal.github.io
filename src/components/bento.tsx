@@ -1,10 +1,11 @@
 // "At a glance": the home page as a grid of glass widgets. Every figure comes from the same
 // content file as the rest of the site, so the evidence labels travel with it.
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { EvidenceTag } from "@/components/evidence";
-import { GearScene } from "@/components/gear-scene";
+import { F1Scene } from "@/components/f1-scene";
+import { useWindows } from "@/components/windows";
 import { ExperienceIcon, ResearchIcon, WorkIcon, AboutIcon, DownloadIcon } from "@/components/icons";
 import { profile, results, roles, skills, status } from "@/data/content";
 import { CountUp } from "@/lib/motion";
@@ -35,6 +36,9 @@ function Widget({ title, icon, className, children, i = 0 }: { title: string; ic
 const shortTool = (s: string) => s.replace(/\s*\(.*?\)\s*/g, " ").replace(/:.*/, "").trim();
 
 export function Bento() {
+  const { canWindow, openCase } = useWindows();
+  const navigate = useNavigate();
+  const openF1 = () => (canWindow ? openCase("f1-aero") : navigate("/work/f1-aero"));
   const top = results.slice(0, 3);
   const past = roles.filter((r) => !r.upcoming);
   const next = roles.find((r) => r.upcoming);
@@ -56,11 +60,11 @@ export function Bento() {
         </ul>
       </Widget>
 
-      <Widget title="Drawn live" icon={<ResearchIcon />} className="min-h-[20rem] lg:col-span-4 lg:row-span-2" i={1}>
-        <GearScene className="relative -mx-2 min-h-[14rem] flex-1 overflow-hidden rounded-[14px]" />
-        <p className="mt-3 text-[0.88rem] leading-snug text-graphite">
-          A spur-gear pair drawn with three.js: illustrative 18- and 36-tooth geometry, with <span className="text-redline">pitch circles</span> dashed. Drag it to turn it.
-        </p>
+      <Widget title="F1 aerodynamics, in 3D" icon={<ResearchIcon />} className="min-h-[22rem] lg:col-span-4 lg:row-span-2" i={1}>
+        <F1Scene className="relative -mx-2 min-h-[15rem] flex-1 overflow-hidden rounded-[14px]" onOpen={openF1} />
+        <Link to="/work/f1-aero" viewTransition className="link mt-2 self-start text-[0.95rem] font-[600]">
+          Open the F1 case study
+        </Link>
       </Widget>
 
       <Widget title={`Now, ${status.asOf}`} icon={<AboutIcon />} className="md:col-span-2 lg:col-span-3 lg:row-span-2" i={2}>
