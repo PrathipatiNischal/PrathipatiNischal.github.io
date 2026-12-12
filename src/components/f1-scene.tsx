@@ -1,21 +1,12 @@
-// The F1 aerodynamics project as a 3D carousel: the concept renders and CFX contours stand on a
-// turntable in three.js, step round on their own, and turn by drag. Loaded only near the viewport.
+// The F1 concept's 3D model on a turntable, in three.js. It turns slowly on its own, pauses on
+// hover, turns by drag, and a click opens the case study. Loaded only near the viewport.
 import { useEffect, useRef, useState } from "react";
 
-import { caseBySlug } from "@/data/cases";
+import { Picture } from "@/components/picture";
 
 const BASE = import.meta.env.BASE_URL;
-
-type Panel = { src: string; alt: string; caption: string };
-
-function panels(): Panel[] {
-  const c = caseBySlug("f1-aero");
-  if (!c) return [];
-  const list: Panel[] = [];
-  if (c.photo?.src && !c.photo.src.startsWith("http")) list.push({ src: c.photo.src, alt: c.photo.alt ?? "", caption: c.photo.caption ?? c.photo.alt ?? "" });
-  for (const g of c.gallery ?? []) if (!g.src.includes("residuals")) list.push({ src: g.src, alt: g.alt, caption: g.caption ?? g.alt });
-  return list.slice(0, 6);
-}
+const MODEL = "models/f1-concept.glb";
+const POSTER = "media/f1-aero/render-three-quarter";
 
 type Props = { className?: string; onOpen?: () => void };
 
@@ -24,17 +15,20 @@ export function F1Scene({ className, onOpen }: Props) {
   const openRef = useRef(onOpen);
   openRef.current = onOpen;
   const [state, setState] = useState<"idle" | "ready" | "nogl">("idle");
-  const [front, setFront] = useState(0);
-  const items = useRef(panels()).current;
 
   useEffect(() => {
     const el = host.current;
-    if (!el || items.length === 0) return;
+    if (!el) return;
     let dispose: (() => void) | undefined;
     let cancelled = false;
 
     const start = async () => {
-      const THREE = await import("three");
+      const [THREE, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }] = await Promise.all([
+        import("three"),
+        import("three/examples/jsm/loaders/GLTFLoader.js"),
+        import("three/examples/jsm/libs/meshopt_decoder.module.js"),
+        import("three/examples/jsm/environments/RoomEnvironment.js"),
+      ]);
       if (cancelled) return;
       let renderer: import("three").WebGLRenderer;
       try {
@@ -46,98 +40,112 @@ export function F1Scene({ className, onOpen }: Props) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      el.appendChild(renderer.domElement);
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       Object.assign(renderer.domElement.style, { display: "block", width: "100%", height: "100%", cursor: "grab", touchAction: "pan-y" });
       renderer.domElement.setAttribute("aria-hidden", "true");
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environment = envTex;
+      scene.environmentIntensity = 0.3;
+      const sun = new THREE.DirectionalLight(0xffffff, 2);
+      sun.position.set(1, 5, 7);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 20 });
+      sun.shadow.radius = 5;
+      sun.shadow.bias = -0.0005;
+      scene.add(sun);
+      const rim = new THREE.DirectionalLight(0xdfe8ff, 0.6);
+      rim.position.set(-4, 3, -5);
+      scene.add(rim);
+
       const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888";
 
-      const N = items.length;
-      const step = (Math.PI * 2) / N;
-      const W = 2.2; // panel width in scene units
-      const R = W / (2 * Math.tan(step / 2)) + 0.35; // keep neighbours apart
-      const ring = new THREE.Group();
+      // Floor: a soft contact shadow and a dashed datum ring, in the drawing style.
+      const shadowMat = new THREE.ShadowMaterial({ opacity: 0.22 });
+      const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), shadowMat);
+      shadowFloor.rotation.x = -Math.PI / 2;
+      shadowFloor.receiveShadow = true;
+      scene.add(shadowFloor);
+      const R = 2.3;
+      const ringPts = Array.from({ length: 161 }, (_, k) => {
+        const t = (k / 160) * Math.PI * 2;
+        return new THREE.Vector3(Math.cos(t) * R, 0.002, Math.sin(t) * R);
+      });
+      const ringMat = new THREE.LineDashedMaterial({ dashSize: 0.16, gapSize: 0.11, transparent: true, opacity: 0.65 });
+      const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), ringMat);
+      ring.computeLineDistances();
       scene.add(ring);
 
-      const loader = new THREE.TextureLoader();
-      const frameMats: import("three").LineBasicMaterial[] = [];
-      const faceMats: import("three").MeshBasicMaterial[] = [];
-      const geoms: import("three").BufferGeometry[] = [];
-      const texes: import("three").Texture[] = [];
-
-      items.forEach((p, i) => {
-        const g = new THREE.Group();
-        const a = i * step;
-        g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R);
-        g.rotation.y = a;
-        const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide });
-        const plane = new THREE.PlaneGeometry(W, W * 0.6);
-        const mesh = new THREE.Mesh(plane, mat);
-        const edge = new THREE.LineBasicMaterial({ transparent: true });
-        const frame = new THREE.LineSegments(new THREE.EdgesGeometry(plane), edge);
-        frame.position.z = 0.002;
-        g.add(mesh, frame);
-        ring.add(g);
-        faceMats.push(mat);
-        frameMats.push(edge);
-        geoms.push(plane);
-        loader.load(`${BASE}${p.src}-800.webp`, (t) => {
-          t.colorSpace = THREE.SRGBColorSpace;
-          t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-          mat.map = t;
-          mat.needsUpdate = true;
-          const img = t.image as { width: number; height: number };
-          const h = (W * img.height) / img.width;
-          const next = new THREE.PlaneGeometry(W, Math.min(h, W * 0.9));
-          mesh.geometry.dispose();
-          mesh.geometry = next;
-          frame.geometry.dispose();
-          frame.geometry = new THREE.EdgesGeometry(next);
-          geoms.push(next, frame.geometry);
-          texes.push(t);
-          renderer.render(scene, camera);
-        });
-      });
-
-      // A dashed floor ring, in the drawing style.
-      const floorPts = Array.from({ length: 161 }, (_, k) => {
-        const t = (k / 160) * Math.PI * 2;
-        return new THREE.Vector3(Math.cos(t) * R, -W * 0.5, Math.sin(t) * R);
-      });
-      const floorMat = new THREE.LineDashedMaterial({ dashSize: 0.14, gapSize: 0.1, transparent: true, opacity: 0.6 });
-      const floor = new THREE.Line(new THREE.BufferGeometry().setFromPoints(floorPts), floorMat);
-      floor.computeLineDistances();
-      scene.add(floor);
+      const turntable = new THREE.Group();
+      scene.add(turntable);
+      const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 60);
 
       const paint = () => {
-        const ink = css("--ink");
-        frameMats.forEach((m) => m.color.set(ink));
-        floorMat.color.set(css("--datum"));
+        ringMat.color.set(css("--datum"));
+        const dark = document.documentElement.dataset.theme === "blueprint";
+        shadowMat.opacity = dark ? 0.45 : 0.22;
       };
       paint();
 
       const size = () => {
         const w = el.clientWidth;
         const h = el.clientHeight;
+        if (!w || !h) return;
         renderer.setSize(w, h, false);
-        camera.aspect = w / Math.max(1, h);
-        // Fit the front panel plus its neighbours' edges.
-        const need = (W * 1.35) / 2 / Math.tan((camera.fov * Math.PI) / 360) / Math.min(1, camera.aspect);
-        camera.position.set(0, 0.55, R + need);
-        camera.lookAt(0, -0.05, R * 0.35);
+        camera.aspect = w / h;
+        // Keep the whole ring in view: wider cards sit closer, tall narrow ones step back.
+        const fitW = (R * 1.04) / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect;
+        const fitH = 1.6 / Math.tan((camera.fov * Math.PI) / 360);
+        const d = Math.max(fitW, fitH);
+        const el2 = (21 * Math.PI) / 180;
+        camera.position.set(0, d * Math.sin(el2) + 0.2, d * Math.cos(el2));
+        camera.lookAt(0, 0.25, 0);
         camera.updateProjectionMatrix();
       };
+
+      const loader = new GLTFLoader();
+      loader.setMeshoptDecoder(MeshoptDecoder);
+      let gltf: Awaited<ReturnType<typeof loader.loadAsync>>;
+      try {
+        gltf = await loader.loadAsync(`${BASE}${MODEL}`);
+      } catch {
+        renderer.dispose();
+        envTex.dispose();
+        pmrem.dispose();
+        if (!cancelled) setState("nogl");
+        return;
+      }
+      if (cancelled) {
+        renderer.dispose();
+        return;
+      }
+      gltf.scene.traverse((o) => {
+        const m = o as import("three").Mesh;
+        if (!m.isMesh) return;
+        const mat = m.material as import("three").MeshStandardMaterial;
+        const tyre = mat.name === "tyres";
+        mat.side = THREE.DoubleSide;
+        mat.color.set(tyre ? "#1c1f23" : "#d8dde3");
+        mat.roughness = tyre ? 0.8 : 0.38;
+        mat.metalness = 0.1;
+        m.castShadow = true;
+      });
+      turntable.add(gltf.scene);
+      el.appendChild(renderer.domElement);
       size();
 
-      // Rotation: ease toward a target angle; step to the next panel every few seconds.
-      let angle = 0;
-      let target = 0;
-      let drag: { x: number; t: number; moved: boolean } | null = null;
-      let idleUntil = 0;
+      // Rotation: a slow turn that pauses on hover; drag to turn by hand; a click opens the case.
+      let angle = 0.6;
+      let drag: { x: number; a: number; moved: boolean } | null = null;
+      let hover = false;
+      let resumeAt = 0;
       const onDown = (e: PointerEvent) => {
-        drag = { x: e.clientX, t: target, moved: false };
+        drag = { x: e.clientX, a: angle, moved: false };
         renderer.domElement.setPointerCapture(e.pointerId);
         renderer.domElement.style.cursor = "grabbing";
       };
@@ -145,78 +153,49 @@ export function F1Scene({ className, onOpen }: Props) {
         if (!drag) return;
         const dx = e.clientX - drag.x;
         if (Math.abs(dx) > 4) drag.moved = true;
-        target = drag.t - dx * 0.006;
-        if (reduced) {
-          angle = target;
-          frame();
-        }
+        angle = drag.a + dx * 0.008;
+        if (reduced) draw();
       };
       const onUp = () => {
         if (!drag) return;
         const clicked = !drag.moved;
         drag = null;
         renderer.domElement.style.cursor = "grab";
-        target = Math.round(target / step) * step;
-        idleUntil = performance.now() + 6000;
+        resumeAt = performance.now() + 4000;
         if (clicked) openRef.current?.();
-        if (reduced) {
-          angle = target;
-          frame();
-        }
       };
-      const el2 = renderer.domElement;
-      el2.addEventListener("pointerdown", onDown);
-      el2.addEventListener("pointermove", onMove);
-      el2.addEventListener("pointerup", onUp);
-      el2.addEventListener("pointercancel", onUp);
-      const onEnter = () => (idleUntil = Infinity);
-      const onLeave = () => (idleUntil = performance.now() + 2500);
+      const c2 = renderer.domElement;
+      c2.addEventListener("pointerdown", onDown);
+      c2.addEventListener("pointermove", onMove);
+      c2.addEventListener("pointerup", onUp);
+      c2.addEventListener("pointercancel", onUp);
+      const onEnter = () => (hover = true);
+      const onLeave = () => {
+        hover = false;
+        resumeAt = performance.now() + 1200;
+      };
       el.addEventListener("pointerenter", onEnter);
       el.addEventListener("pointerleave", onLeave);
 
-      let shown = -1;
-      const frame = () => {
-        ring.rotation.y = -angle;
-        // Fade panels by how far round the back they are.
-        const v = new THREE.Vector3();
-        let best = 0;
-        let bestZ = -Infinity;
-        ring.children.forEach((g, i) => {
-          g.getWorldPosition(v);
-          const k = (v.z / R + 1) / 2; // 0 at the back, 1 at the front
-          faceMats[i].opacity = 0.18 + 0.82 * k ** 1.6;
-          frameMats[i].opacity = 0.15 + 0.6 * k;
-          if (v.z > bestZ) {
-            bestZ = v.z;
-            best = i;
-          }
-        });
-        if (best !== shown) {
-          shown = best;
-          setFront(best);
-        }
+      const draw = () => {
+        turntable.rotation.y = angle;
         renderer.render(scene, camera);
       };
 
       let raf = 0;
       let visible = true;
       let last = performance.now();
-      let nextStep = last + 3800;
       const tick = (t: number) => {
         const dt = Math.min(0.05, (t - last) / 1000);
         last = t;
-        if (!drag && t > idleUntil && t > nextStep) {
-          target += step;
-          nextStep = t + 3800;
-        }
-        angle += (target - angle) * Math.min(1, dt * 4.5);
-        frame();
+        if (!drag && !hover && t > resumeAt) angle += dt * 0.32;
+        draw();
         if (visible) raf = requestAnimationFrame(tick);
       };
       const run = () => {
         cancelAnimationFrame(raf);
         if (reduced) {
-          frame();
+          draw();
           return;
         }
         last = performance.now();
@@ -233,12 +212,12 @@ export function F1Scene({ className, onOpen }: Props) {
       io.observe(el);
       const ro = new ResizeObserver(() => {
         size();
-        frame();
+        draw();
       });
       ro.observe(el);
       const mo = new MutationObserver(() => {
         paint();
-        frame();
+        draw();
       });
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
@@ -249,10 +228,18 @@ export function F1Scene({ className, onOpen }: Props) {
         mo.disconnect();
         el.removeEventListener("pointerenter", onEnter);
         el.removeEventListener("pointerleave", onLeave);
-        geoms.forEach((g) => g.dispose());
-        texes.forEach((t) => t.dispose());
-        [...faceMats, ...frameMats, floorMat].forEach((m) => m.dispose());
-        floor.geometry.dispose();
+        gltf.scene.traverse((o) => {
+          const m = o as import("three").Mesh;
+          if (!m.isMesh) return;
+          m.geometry.dispose();
+          (m.material as import("three").Material).dispose();
+        });
+        shadowFloor.geometry.dispose();
+        shadowMat.dispose();
+        ring.geometry.dispose();
+        ringMat.dispose();
+        envTex.dispose();
+        pmrem.dispose();
         renderer.dispose();
         renderer.domElement.remove();
       };
@@ -273,19 +260,16 @@ export function F1Scene({ className, onOpen }: Props) {
       gate.disconnect();
       dispose?.();
     };
-  }, [items]);
+  }, []);
 
-  const p = items[front];
   return (
     <>
-      <div ref={host} className={className} role="img" aria-label="F1 aerodynamics project: concept renders and CFD contours on a turning 3D carousel">
-        {state === "nogl" && <p className="t-label grid h-full place-items-center p-6 text-center">This 3D view needs WebGL, which this browser has turned off.</p>}
+      <div ref={host} className={className} role="img" aria-label="3D model of the 2022-regulation F1 concept, turning on a turntable">
+        {state === "nogl" && (
+          <Picture src={POSTER} alt="Render of the 2022-regulation F1 concept from its 3D model" sizes="30rem" className="absolute inset-0 h-full w-full object-cover" />
+        )}
       </div>
-      {p && (
-        <p className="mt-3 min-h-[2.8em] text-[0.88rem] leading-snug text-graphite" aria-live="polite">
-          {p.caption}
-        </p>
-      )}
+      <p className="mt-3 text-[0.88rem] leading-snug text-graphite">My 2022-regulation concept, from its 3D model. Drag to turn it.</p>
     </>
   );
 }
