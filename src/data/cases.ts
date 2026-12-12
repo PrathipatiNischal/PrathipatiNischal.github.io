@@ -295,8 +295,8 @@ export const cases: CaseStudy[] = [
     short: "Progressive die",
     scope: "Academic",
     org: "VIT, BTech capstone hosted by Pitti Laminations",
-    period: "2022",
-    sort: 202202,
+    period: "Jan – Jul 2022",
+    sort: 202201,
     summary:
       "A five-station progressive die for a 24-slot stator lamination in 0.5 mm strip: route selection, a strip layout with a calculated 62% material utilisation, station loads, clearances and plate sizes, and static FEA of the die set.",
     headline: { figure: "62%", label: "Strip material utilisation", evidence: "calc" },
