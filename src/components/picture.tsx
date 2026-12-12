@@ -41,7 +41,7 @@ export function Picture({
 
 // "Representative photo" credit line for stock images.
 export function PhotoCredit({ photo, className }: { photo: Photo; className?: string }) {
-  if (!photo.credit) return <p className={className}>{photo.alt}, from the project presentation.</p>;
+  if (!photo.credit) return <p className={className}>{photo.caption ?? `${photo.alt}, from the project presentation.`}</p>;
   const c = photo.credit;
   return (
     <p className={className}>
@@ -60,4 +60,9 @@ export function PhotoCredit({ photo, className }: { photo: Photo; className?: st
       , via Wikimedia Commons.
     </p>
   );
+}
+
+// Cover image classes: photos fill the frame; project figures sit whole on a white sheet.
+export function coverFit(photo: Photo) {
+  return photo.fit === "contain" ? "object-contain bg-white p-[4%]" : "object-cover";
 }
