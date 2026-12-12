@@ -6,22 +6,23 @@ import { Picture } from "@/components/picture";
 import type { Figure } from "@/data/cases";
 
 // Project images in a grid; any image opens full screen, with arrows and keyboard paging.
-export function Gallery({ figures, title }: { figures: Figure[]; title: string }) {
+export function Gallery({ figures, title, compact = false, idPrefix = "" }: { figures: Figure[]; title: string; compact?: boolean; idPrefix?: string }) {
+  const headingId = `${idPrefix}gallery-title`;
   const [open, setOpen] = useState<number | null>(null);
   const go = (d: number) => setOpen((i) => (i === null ? i : (i + d + figures.length) % figures.length));
   const cur = open === null ? null : figures[open];
 
   return (
-    <section aria-labelledby="gallery-title" className="mt-14">
+    <section aria-labelledby={headingId} className={compact ? "mt-8" : "mt-14"}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="gallery-title" className="t-h2">
+        <h2 id={headingId} className={compact ? "t-h3" : "t-h2"}>
           From the project
         </h2>
         <p className="t-label">{figures.length === 1 ? "One image" : `${figures.length} images`} from the original work. Select {figures.length === 1 ? "it" : "one"} to enlarge.</p>
       </div>
-      <ul className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={compact ? "mt-4 grid gap-x-4 gap-y-6 sm:grid-cols-2" : "mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"}>
         {figures.map((f, i) => (
-          <li key={f.src} className={i === 0 && figures.length > 2 ? "sm:col-span-2 lg:row-span-2" : ""}>
+          <li key={f.src} className={i === 0 && figures.length > 2 ? (compact ? "sm:col-span-2" : "sm:col-span-2 lg:row-span-2") : ""}>
             <figure className="m-0">
               <button
                 type="button"
@@ -29,7 +30,7 @@ export function Gallery({ figures, title }: { figures: Figure[]; title: string }
                 className="group relative block w-full overflow-hidden rounded-[3px] border border-rule bg-white transition-colors hover:border-ink"
                 aria-label={`Enlarge: ${f.alt}`}
               >
-                <Picture src={f.src} alt={f.alt} className="aspect-[4/3] h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
+                <Picture src={f.src} alt={f.alt} sizes={compact ? "(min-width: 640px) 23rem, 100vw" : undefined} className="aspect-[4/3] h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
                 <span className="absolute right-3 top-3 grid size-9 place-items-center rounded-full border border-rule-strong bg-film/90 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
                   <ExpandIcon className="size-4" />
                 </span>
@@ -46,6 +47,8 @@ export function Gallery({ figures, title }: { figures: Figure[]; title: string }
           <Dialog.Content
             className="anim-fade-in fixed inset-0 z-50 flex flex-col text-[#eaf1f8] outline-none"
             onKeyDown={(e) => {
+              // Keep keys inside the viewer: inside a project window, Escape would otherwise close the window too.
+              e.stopPropagation();
               if (e.key === "ArrowRight") go(1);
               if (e.key === "ArrowLeft") go(-1);
             }}

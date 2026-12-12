@@ -7,7 +7,7 @@ import { EvidenceTag } from "@/components/evidence";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { Gallery } from "@/components/gallery";
 import { Markdown } from "@/components/markdown";
-import { Picture, PhotoCredit } from "@/components/picture";
+import { coverFit, Picture, PhotoCredit } from "@/components/picture";
 import { Schematic } from "@/components/schematic";
 import { caseBySlug, cases, disciplines } from "@/data/cases";
 import { results } from "@/data/content";
@@ -106,7 +106,7 @@ export default function CasePage() {
           {c.photo ? (
             <figure className="m-0">
               <div className="sheet overflow-hidden" style={{ viewTransitionName: `cover-${c.slug}` }}>
-                <Picture src={c.photo.src} urls={c.photo.urls} alt={c.photo.alt} eager sizes="(min-width: 1024px) 60vw, 100vw" className="aspect-[16/10] w-full object-cover" />
+                <Picture src={c.photo.src} urls={c.photo.urls} alt={c.photo.alt} eager sizes="(min-width: 1024px) 60vw, 100vw" className={cn("aspect-[16/10] w-full", coverFit(c.photo))} />
               </div>
               <figcaption className="mt-3 text-sm text-graphite">
                 <PhotoCredit photo={c.photo} />
