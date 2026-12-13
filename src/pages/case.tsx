@@ -180,6 +180,18 @@ export default function CasePage() {
           </section>
         )}
 
+        {c.illustration && (
+          <figure className="mt-10 max-w-[64rem]">
+            <div className="relative overflow-hidden rounded-[3px] border border-rule">
+              <Picture src={c.illustration.src} alt={c.illustration.alt} sizes="(min-width: 1024px) 64rem, 100vw" className="aspect-video w-full object-cover" />
+              {c.illustration.tag && (
+                <span className="t-label pointer-events-none absolute left-3 top-3 rounded-[3px] bg-film/85 px-2 py-0.5 text-[0.72rem] text-graphite backdrop-blur-sm">{c.illustration.tag}</span>
+              )}
+            </div>
+            <PhotoCredit photo={c.illustration} className="mt-2.5 text-[0.92rem] leading-snug text-graphite" />
+          </figure>
+        )}
+
         {c.model && (
           <section aria-labelledby="model-title" className="mt-14">
             <h2 id="model-title" className="t-h2">

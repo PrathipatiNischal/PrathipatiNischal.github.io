@@ -28,6 +28,8 @@ export type CaseStudy = {
   // Real images from the project, served from public/media as <name>-800.webp and <name>-1600.webp.
   photo?: Photo;
   gallery?: Figure[];
+  // A second illustrative picture shown on the case page beside the results, outside the project gallery.
+  illustration?: Photo;
   // An interactive 3D model (glTF under public), shown above the gallery.
   model?: { src: string; poster: string; view?: [number, number, number]; alt: string; size: string; caption: string };
 };
@@ -43,6 +45,8 @@ export type Photo = {
   // A figure from the project itself (a plot, drawing or contour) is shown whole on white, not cropped.
   fit?: "contain";
   caption?: string;
+  // A short tag shown on the image, e.g. "Illustration", for pictures that are not project data.
+  tag?: string;
   credit?: { author: string; license: string; licenseUrl?: string; page: string };
 };
 
@@ -165,11 +169,19 @@ export const cases: CaseStudy[] = [
     tools: ["CATIA", "SolidWorks", "ANSYS CFX", "ANSYS Fluent", "OpenFOAM"],
     featured: true,
     photo: {
-      src: "media/f1-aero/concept-side",
-      alt: "Render of the 2022-regulation F1 concept's CAD model, side view",
-      caption: "The concept's CAD model, from the project presentation.",
+      src: "media/f1-aero/livery-front",
+      alt: "The F1 concept in a navy and white livery in a pit lane, front three-quarter view",
+      tag: "Illustration",
+      caption: "Illustration: my concept's body with a stylised livery, rendered with an AI image tool. Sponsor names are decorative, not real partners. The project's own figures are in the gallery below.",
+    },
+    illustration: {
+      src: "media/f1-aero/livery-rear",
+      alt: "The F1 concept in a navy and white livery in a pit lane, rear three-quarter view",
+      tag: "Illustration",
+      caption: "Illustration: the same livery from the rear, showing the rear wing, beam wing and diffuser.",
     },
     gallery: [
+      { src: "media/f1-aero/concept-side", alt: "Render of the concept's CAD model, side view", caption: "The concept's CAD model, from the project presentation." },
       { src: "media/f1-aero/concept-top", alt: "Render of the concept car from above", caption: "Plan view. The changes from the regulation car: 1.8° rake, the rear-wing angle of attack changed by 1.2° and the front wing's by 0.7°, and reworked bodywork." },
       { src: "media/f1-aero/concept-rear", alt: "Render of the concept car from behind, showing the diffuser", caption: "Rear view: the diffuser channelling and the redesigned diffuser exit channel." },
       { src: "media/f1-aero/front-wing", alt: "Render of the redesigned front wing seen from above the nose", caption: "Front-wing redesign: the overall geometry reworked within the 2022 regulations." },

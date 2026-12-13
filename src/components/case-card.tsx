@@ -78,9 +78,9 @@ export function CaseCard({ c, large = false, className, index = 0 }: { c: CaseSt
           <span className="hidden sm:inline">{canWindow ? "Open in window" : "Quick view"}</span>
         </button>
         <span className="t-label pointer-events-none absolute left-3 top-3 z-10 rounded-[3px] bg-film/90 px-2 py-1 text-ink backdrop-blur-sm">{c.scope}</span>
-        {c.photo?.credit && (
+        {(c.photo?.credit || c.photo?.tag) && (
           <span className="t-label pointer-events-none absolute left-3 top-11 z-10 rounded-[3px] bg-film/85 px-2 py-0.5 text-[0.72rem] text-graphite backdrop-blur-sm">
-            Representative photo
+            {c.photo.tag ?? "Representative photo"}
           </span>
         )}
       </div>
