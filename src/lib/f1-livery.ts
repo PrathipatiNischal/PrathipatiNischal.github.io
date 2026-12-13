@@ -47,10 +47,13 @@ export function applyF1Livery(THREE: Three, root: THREE_NS.Object3D) {
     const kind = kindOf(mesh);
     const rel = mesh.matrixWorld.clone(); // mesh space to car space (includes the dequantisation transform)
     const old = mesh.material as THREE_NS.Material;
-    const mat = new THREE.MeshStandardMaterial({
+    // Clear-coated paint, satin carbon and matte rubber.
+    const mat = new THREE.MeshPhysicalMaterial({
       side: THREE.DoubleSide,
-      roughness: kind === 3 ? 0.85 : kind === 1 ? 0.45 : 0.32,
-      metalness: 0.08,
+      roughness: kind === 3 ? 0.88 : kind === 1 ? 0.42 : 0.3,
+      metalness: kind === 1 ? 0.15 : 0.05,
+      clearcoat: kind === 3 ? 0 : kind === 1 ? 0.6 : 1,
+      clearcoatRoughness: kind === 1 ? 0.2 : 0.06,
     });
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uRel = { value: rel };
@@ -65,5 +68,6 @@ export function applyF1Livery(THREE: Three, root: THREE_NS.Object3D) {
     mesh.material = mat;
     old.dispose();
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
   });
 }
