@@ -73,6 +73,18 @@ export default function CaseWindowBody({ slug }: { slug: string }) {
         <dd>{c.tools.join(", ")}</dd>
       </dl>
 
+      {c.illustration && (
+        <figure className="mt-8">
+          <div className="relative overflow-hidden rounded-[3px] border border-rule">
+            <Picture src={c.illustration.src} alt={c.illustration.alt} sizes="46rem" className="aspect-video w-full object-cover" />
+            {c.illustration.tag && (
+              <span className="t-label pointer-events-none absolute left-3 top-3 rounded-[3px] bg-film/85 px-2 py-0.5 text-[0.72rem] text-graphite backdrop-blur-sm">{c.illustration.tag}</span>
+            )}
+          </div>
+          <PhotoCredit photo={c.illustration} className="mt-2.5 text-[0.92rem] leading-snug text-graphite" />
+        </figure>
+      )}
+
       {Chart && (
         <div className="sheet mt-8 p-5">
           <Chart />

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Picture } from "@/components/picture";
+import { applyF1Livery } from "@/lib/f1-livery";
 
 const BASE = import.meta.env.BASE_URL;
 const MODEL = "models/f1-concept.glb";
-const POSTER = "media/f1-aero/render-three-quarter";
+const POSTER = "media/f1-aero/model-livery";
 
 type Props = { className?: string; onOpen?: () => void };
 
@@ -124,17 +125,7 @@ export function F1Scene({ className, onOpen }: Props) {
         renderer.dispose();
         return;
       }
-      gltf.scene.traverse((o) => {
-        const m = o as import("three").Mesh;
-        if (!m.isMesh) return;
-        const mat = m.material as import("three").MeshStandardMaterial;
-        const tyre = mat.name === "tyres";
-        mat.side = THREE.DoubleSide;
-        mat.color.set(tyre ? "#1c1f23" : "#d8dde3");
-        mat.roughness = tyre ? 0.8 : 0.38;
-        mat.metalness = 0.1;
-        m.castShadow = true;
-      });
+      applyF1Livery(THREE, gltf.scene);
       turntable.add(gltf.scene);
       el.appendChild(renderer.domElement);
       size();
@@ -264,7 +255,7 @@ export function F1Scene({ className, onOpen }: Props) {
 
   return (
     <>
-      <div ref={host} className={className} role="img" aria-label="3D model of the 2022-regulation F1 concept, turning on a turntable">
+      <div ref={host} className={className} role="img" aria-label="3D model of the 2022-regulation F1 concept in a navy and white livery, turning on a turntable">
         {state === "nogl" && (
           <Picture src={POSTER} alt="Render of the 2022-regulation F1 concept from its 3D model" sizes="30rem" className="absolute inset-0 h-full w-full object-cover" />
         )}
