@@ -24,11 +24,13 @@ export function F1Scene({ className, onOpen }: Props) {
     let cancelled = false;
 
     const start = async () => {
-      const [THREE, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }] = await Promise.all([
+      const [THREE, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }, { HorizontalBlurShader }, { VerticalBlurShader }] = await Promise.all([
         import("three"),
         import("three/examples/jsm/loaders/GLTFLoader.js"),
         import("three/examples/jsm/libs/meshopt_decoder.module.js"),
         import("three/examples/jsm/environments/RoomEnvironment.js"),
+        import("three/examples/jsm/shaders/HorizontalBlurShader.js"),
+        import("three/examples/jsm/shaders/VerticalBlurShader.js"),
       ]);
       if (cancelled) return;
       let renderer: import("three").WebGLRenderer;
@@ -51,11 +53,13 @@ export function F1Scene({ className, onOpen }: Props) {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environment = envTex;
-      scene.environmentIntensity = 0.3;
-      const sun = new THREE.DirectionalLight(0xffffff, 2);
+      scene.environmentIntensity = 0.42;
+      const sun = new THREE.DirectionalLight(0xffffff, 1.9);
       sun.position.set(1, 5, 7);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(2048, 2048);
+      const big = Math.min(window.innerWidth, window.innerHeight) > 700;
+      sun.shadow.mapSize.set(big ? 4096 : 2048, big ? 4096 : 2048);
+      sun.shadow.normalBias = 0.012;
       Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 20 });
       sun.shadow.radius = 5;
       sun.shadow.bias = -0.0005;
@@ -63,11 +67,14 @@ export function F1Scene({ className, onOpen }: Props) {
       const rim = new THREE.DirectionalLight(0xdfe8ff, 0.6);
       rim.position.set(-4, 3, -5);
       scene.add(rim);
+      const fill = new THREE.DirectionalLight(0xfff4e8, 0.45);
+      fill.position.set(-5, 2.5, 4);
+      scene.add(fill);
 
       const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888";
 
       // Floor: a soft contact shadow and a dashed datum ring, in the drawing style.
-      const shadowMat = new THREE.ShadowMaterial({ opacity: 0.22 });
+      const shadowMat = new THREE.ShadowMaterial({ opacity: 0.22, visible: false });
       const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), shadowMat);
       shadowFloor.rotation.x = -Math.PI / 2;
       shadowFloor.receiveShadow = true;
@@ -77,6 +84,7 @@ export function F1Scene({ className, onOpen }: Props) {
         const t = (k / 160) * Math.PI * 2;
         return new THREE.Vector3(Math.cos(t) * R, 0.002, Math.sin(t) * R);
       });
+      const contactMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.62, depthWrite: false });
       const ringMat = new THREE.LineDashedMaterial({ dashSize: 0.16, gapSize: 0.11, transparent: true, opacity: 0.65 });
       const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), ringMat);
       ring.computeLineDistances();
@@ -89,7 +97,7 @@ export function F1Scene({ className, onOpen }: Props) {
       const paint = () => {
         ringMat.color.set(css("--datum"));
         const dark = document.documentElement.dataset.theme === "blueprint";
-        shadowMat.opacity = dark ? 0.45 : 0.22;
+        contactMat.opacity = dark ? 0.9 : 0.62;
       };
       paint();
 
@@ -126,6 +134,65 @@ export function F1Scene({ className, onOpen }: Props) {
         return;
       }
       applyF1Livery(THREE, gltf.scene);
+
+      // Contact shadow: render the car's depth from below once, blur it, and lay it on the floor
+      // under the turntable so it turns with the car.
+      const PW = 5.6, PH = 5.6, CH = 0.7;
+      const rt = new THREE.WebGLRenderTarget(512, 512);
+      rt.texture.generateMipmaps = false;
+      const rtBlur = new THREE.WebGLRenderTarget(512, 512);
+      rtBlur.texture.generateMipmaps = false;
+      const planeGeo = new THREE.PlaneGeometry(PW, PH).rotateX(Math.PI / 2);
+      contactMat.map = rt.texture;
+      const contact = new THREE.Mesh(planeGeo, contactMat);
+      contact.renderOrder = 1;
+      contact.scale.y = -1;
+      contact.position.y = 0.002;
+      const shadowCam = new THREE.OrthographicCamera(-PW / 2, PW / 2, PH / 2, -PH / 2, 0, CH);
+      shadowCam.rotation.x = Math.PI / 2;
+      const depthMat = new THREE.MeshDepthMaterial();
+      depthMat.onBeforeCompile = (sh) => {
+        sh.fragmentShader = sh.fragmentShader.replace(
+          "gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );",
+          "gl_FragColor = vec4( vec3( 0.0 ), ( 1.0 - fragCoordZ ) * 1.4 );",
+        );
+      };
+      depthMat.depthTest = false;
+      depthMat.depthWrite = false;
+      const hBlur = new THREE.ShaderMaterial(HorizontalBlurShader);
+      const vBlur = new THREE.ShaderMaterial(VerticalBlurShader);
+      hBlur.depthTest = vBlur.depthTest = false;
+      const blurPlane = new THREE.Mesh(planeGeo);
+      const blur = (amount: number) => {
+        blurPlane.material = hBlur;
+        hBlur.uniforms.tDiffuse.value = rt.texture;
+        hBlur.uniforms.h.value = amount / 256;
+        renderer.setRenderTarget(rtBlur);
+        renderer.render(blurPlane, shadowCam);
+        blurPlane.material = vBlur;
+        vBlur.uniforms.tDiffuse.value = rtBlur.texture;
+        vBlur.uniforms.v.value = amount / 256;
+        renderer.setRenderTarget(rt);
+        renderer.render(blurPlane, shadowCam);
+      };
+      {
+        const solo = new THREE.Scene();
+        solo.add(gltf.scene);
+        solo.overrideMaterial = depthMat;
+        renderer.setRenderTarget(rt);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(solo, shadowCam);
+        blur(2.2);
+        blur(0.9);
+        renderer.setRenderTarget(null);
+        solo.remove(gltf.scene);
+        depthMat.dispose();
+        hBlur.dispose();
+        vBlur.dispose();
+        rtBlur.dispose();
+      }
+      turntable.add(contact);
       turntable.add(gltf.scene);
       el.appendChild(renderer.domElement);
       size();
@@ -176,10 +243,18 @@ export function F1Scene({ className, onOpen }: Props) {
       let raf = 0;
       let visible = true;
       let last = performance.now();
+      let slow = 0;
       const tick = (t: number) => {
         const dt = Math.min(0.05, (t - last) / 1000);
         last = t;
         if (!drag && !hover && t > resumeAt) angle += dt * 0.32;
+        // On slow devices step the resolution down once rather than drop frames.
+        slow = slow * 0.95 + (dt > 0.034 ? 0.05 : 0);
+        if (slow > 0.6 && renderer.getPixelRatio() > 1.25) {
+          renderer.setPixelRatio(1.25);
+          size();
+          slow = 0;
+        }
         draw();
         if (visible) raf = requestAnimationFrame(tick);
       };
@@ -227,6 +302,8 @@ export function F1Scene({ className, onOpen }: Props) {
         });
         shadowFloor.geometry.dispose();
         shadowMat.dispose();
+        contactMat.map?.dispose();
+        contactMat.dispose();
         ring.geometry.dispose();
         ringMat.dispose();
         envTex.dispose();
