@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const BASE = import.meta.env.BASE_URL;
 
 type Props = {
-  src: string; // path under public, e.g. "models/f1-concept.glb"
+  src: string; // path under public, e.g. "models/part.glb"
   poster: string; // media path of a still render, without the -800/-1600 suffix
   alt: string;
   size: string; // download size shown on the button, e.g. "1 MB"
