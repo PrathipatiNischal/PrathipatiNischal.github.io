@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { EvidenceTag } from "@/components/evidence";
-import { F1Scene } from "@/components/f1-scene";
+import { F1Video } from "@/components/f1-video";
 import { useWindows } from "@/components/windows";
 import { ExperienceIcon, ResearchIcon, WorkIcon, AboutIcon, DownloadIcon } from "@/components/icons";
 import { profile, results, roles, skills, status } from "@/data/content";
@@ -60,8 +60,8 @@ export function Bento() {
         </ul>
       </Widget>
 
-      <Widget title="F1 aerodynamics, in 3D" icon={<ResearchIcon />} className="min-h-[22rem] lg:col-span-4 lg:row-span-2" i={1}>
-        <F1Scene className="relative -mx-2 min-h-[15rem] flex-1 overflow-hidden rounded-[14px]" onOpen={openF1} />
+      <Widget title="F1 aerodynamics concept" icon={<ResearchIcon />} className="min-h-[22rem] lg:col-span-4 lg:row-span-2" i={1}>
+        <F1Video className="-mx-2 min-h-[12rem] flex-1" onOpen={openF1} />
         <Link to="/work/f1-aero" viewTransition className="link mt-2 self-start text-[0.95rem] font-[600]">
           Open the F1 case study
         </Link>
